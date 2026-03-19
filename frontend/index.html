@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FUTO Services — Find Trusted Service Providers</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+  <div class="nav-links">
+    <a href="search.html">Browse Services</a>
+    <a href="#">How It Works</a>
+    <a href="#">About</a>
+  </div>
+  <div class="nav-cta">
+    <a href="auth.html" class="btn btn-outline">Log In</a>
+    <a href="auth.html?mode=register" class="btn btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎓 Trusted on FUTO Campus</div>
+    <h1>Find Skilled <em>Service Providers</em> Near You</h1>
+    <p>Connect with verified professionals for electrical, cleaning, tutoring, food, design and more — all within FUTO and Owerri.</p>
+
+    <div class="hero-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="heroSearch" placeholder="Search for a service e.g. plumbing, logo design, tutoring..." />
+      <button class="btn btn-primary btn-lg" onclick="runHeroSearch()">Search</button>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+      <span style="font-size:0.8rem;color:rgba(255,255,255,0.6);">Popular:</span>
+      <button class="btn" style="background:rgba(255,255,255,0.12);color:white;font-size:0.78rem;padding:0.3rem 0.9rem;" onclick="goSearch('cleaning')">Cleaning</button>
+      <button class="btn" style="background:rgba(255,255,255,0.12);color:white;font-size:0.78rem;padding:0.3rem 0.9rem;" onclick="goSearch('tutoring')">Tutoring</button>
+      <button class="btn" style="background:rgba(255,255,255,0.12);color:white;font-size:0.78rem;padding:0.3rem 0.9rem;" onclick="goSearch('design')">Design</button>
+      <button class="btn" style="background:rgba(255,255,255,0.12);color:white;font-size:0.78rem;padding:0.3rem 0.9rem;" onclick="goSearch('food')">Food</button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>200+</strong>
+        <span>Service Providers</span>
+      </div>
+      <div class="hero-stat">
+        <strong>1,500+</strong>
+        <span>Happy Clients</span>
+      </div>
+      <div class="hero-stat">
+        <strong>20+</strong>
+        <span>Categories</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Browse by Category</div>
+      <h2>What service do you need?</h2>
+      <p>From home repairs to digital services — find it all here</p>
+    </div>
+    <div class="categories-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- FEATURED PROVIDERS -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;text-align:left;">
+      <div>
+        <div class="section-label">Top Rated</div>
+        <h2>Featured Providers</h2>
+      </div>
+      <a href="search.html" class="btn btn-outline">View All →</a>
+    </div>
+    <div class="providers-grid" id="featuredGrid"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Simple Steps</div>
+      <h2>How FUTO Services Works</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;max-width:900px;margin:0 auto;">
+      <div style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">🔍</div>
+        <h3 style="font-size:1.1rem;color:var(--earth);margin-bottom:0.5rem;">Search</h3>
+        <p style="font-size:0.875rem;color:var(--mid-brown);">Type what you need — our smart search finds the right provider instantly.</p>
+      </div>
+      <div style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">👤</div>
+        <h3 style="font-size:1.1rem;color:var(--earth);margin-bottom:0.5rem;">Browse Profiles</h3>
+        <p style="font-size:0.875rem;color:var(--mid-brown);">View portfolios, ratings, and reviews from real clients before deciding.</p>
+      </div>
+      <div style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">📱</div>
+        <h3 style="font-size:1.1rem;color:var(--earth);margin-bottom:0.5rem;">Contact Directly</h3>
+        <p style="font-size:0.875rem;color:var(--mid-brown);">Reach providers via WhatsApp, phone or email — no middleman.</p>
+      </div>
+      <div style="text-align:center;padding:1.5rem;">
+        <div style="font-size:2.5rem;margin-bottom:1rem;">⭐</div>
+        <h3 style="font-size:1.1rem;color:var(--earth);margin-bottom:0.5rem;">Leave a Review</h3>
+        <p style="font-size:0.875rem;color:var(--mid-brown);">After your service, share your experience to help the community.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section style="background:linear-gradient(135deg,#3D2B1F,#3A8C5C);padding:4rem 2rem;text-align:center;">
+  <h2 style="font-size:2rem;color:white;margin-bottom:0.75rem;">Are you a service provider?</h2>
+  <p style="color:rgba(255,255,255,0.8);margin-bottom:2rem;font-size:1rem;">Create your free profile and start getting clients today. No listing fee.</p>
+  <a href="auth.html?mode=register&role=provider" class="btn btn-primary btn-lg" style="background:white;color:var(--clay);">Create Provider Profile →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="nav-logo">FUTO <span style="color:var(--clay-light)">Services</span></a>
+      <p>Connecting skilled service providers with clients across FUTO campus and Owerri. Fast, trusted and community-driven.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="search.html?cat=Home Services">Home Services</a>
+      <a href="search.html?cat=Cleaning">Cleaning</a>
+      <a href="search.html?cat=Digital Services">Digital Services</a>
+      <a href="search.html?cat=Tutoring">Tutoring</a>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="auth.html">Log In</a>
+      <a href="auth.html?mode=register">Sign Up</a>
+      <a href="auth.html?mode=register&role=provider">Become a Provider</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 FUTO Services. Built for the FUTO community.</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // Render categories
+  const catGrid = document.getElementById("catGrid");
+  CATEGORIES.forEach(c => {
+    const chip = document.createElement("div");
+    chip.className = "cat-chip";
+    chip.innerHTML = `<span class="icon">${c.icon}</span>${c.name}`;
+    chip.onclick = () => {
+      if (c.name === "All") window.location.href = "search.html";
+      else window.location.href = `search.html?cat=${encodeURIComponent(c.name)}`;
+    };
+    catGrid.appendChild(chip);
+  });
+
+  // Featured providers (top 4 by rating)
+  const featured = [...PROVIDERS].sort((a,b) => b.rating - a.rating).slice(0, 4);
+  document.getElementById("featuredGrid").innerHTML = featured.map(renderProviderCard).join("");
+
+  // Hero search
+  function runHeroSearch() {
+    const q = document.getElementById("heroSearch").value;
+    goSearch(q);
+  }
+  document.getElementById("heroSearch").addEventListener("keydown", e => {
+    if (e.key === "Enter") runHeroSearch();
+  });
+</script>
+</body>
+</html>

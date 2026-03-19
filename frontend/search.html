@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search — FUTO Services</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+  <div class="nav-links">
+    <a href="search.html">Browse Services</a>
+    <a href="#">How It Works</a>
+  </div>
+  <div class="nav-cta">
+    <a href="auth.html" class="btn btn-outline">Log In</a>
+    <a href="auth.html?mode=register" class="btn btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:2.5rem;">
+  <div class="container">
+
+    <!-- Search Bar -->
+    <div class="search-bar-row">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search services, providers, or keywords..." />
+      </div>
+      <button class="btn btn-primary" onclick="runSearch()" style="padding:0 1.75rem;">Search</button>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+      <div id="filterChips"></div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="results-info" id="resultsInfo"></div>
+
+    <!-- Results Grid -->
+    <div class="providers-grid" id="resultsGrid"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden" style="text-align:center;padding:4rem 2rem;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+      <h3 style="color:var(--earth);margin-bottom:0.5rem;">No providers found</h3>
+      <p style="color:var(--mid-brown);">Try different keywords or browse all categories</p>
+      <button class="btn btn-outline mt-3" onclick="clearSearch()">Clear Search</button>
+    </div>
+
+  </div>
+</section>
+
+<footer style="background:var(--charcoal);color:rgba(255,255,255,0.6);text-align:center;padding:1.5rem;font-size:0.82rem;">
+  © 2024 FUTO Services. Built for the FUTO community.
+</footer>
+
+<script src="js/main.js"></script>
+<script >
+  let activeCategory = 'All';
+let searchQuery = '';
+
+const urlQ   = getParam('q')   || '';
+const urlCat = getParam('cat') || 'All';
+
+searchQuery    = urlQ;
+activeCategory = urlCat;
+
+document.getElementById('searchInput').value = urlQ;
+
+// Render filter chips
+const filterChips = document.getElementById('filterChips');
+filterChips.style.cssText = 'display:flex;gap:0.5rem;flex-wrap:wrap;';
+
+CATEGORIES.forEach(c => {
+  const chip = document.createElement('div');
+  chip.className = 'cat-chip' + (c.name === activeCategory ? ' active' : '');
+  chip.style.cssText = 'padding:0.45rem 1rem;font-size:0.82rem;';
+  chip.innerHTML = `<span>${c.icon}</span>${c.name}`;
+  chip.onclick = () => {
+    activeCategory = c.name;
+    document.querySelectorAll('.cat-chip').forEach(ch => ch.classList.remove('active'));
+    chip.classList.add('active');
+    updateSearch();
+  };
+  filterChips.appendChild(chip);
+});
+
+async function updateSearch() {
+  const grid  = document.getElementById('resultsGrid');
+  const empty = document.getElementById('emptyState');
+  const info  = document.getElementById('resultsInfo');
+
+  grid.innerHTML = '<p style="color:var(--mid-brown);padding:1rem;">Searching...</p>';
+
+  const result = await Search.query(searchQuery, activeCategory);
+  const providers = result.providers || [];
+
+  if (providers.length === 0) {
+    grid.innerHTML = '';
+    grid.classList.add('hidden');
+    empty.classList.remove('hidden');
+    info.textContent = '';
+  } else {
+    grid.classList.remove('hidden');
+    empty.classList.add('hidden');
+    grid.innerHTML = providers.map(renderProviderCard).join('');
+
+    let infoText = `Showing <strong>${providers.length}</strong> provider${providers.length !== 1 ? 's' : ''}`;
+    if (searchQuery) infoText += ` for "<strong>${searchQuery}</strong>"`;
+    if (activeCategory !== 'All') infoText += ` in <strong>${activeCategory}</strong>`;
+    info.innerHTML = infoText;
+  }
+}
+
+function runSearch() {
+  searchQuery = document.getElementById('searchInput').value;
+  updateSearch();
+}
+
+function clearSearch() {
+  searchQuery    = '';
+  activeCategory = 'All';
+  document.getElementById('searchInput').value = '';
+  document.querySelectorAll('.cat-chip').forEach((ch, i) => {
+    if (i === 0) ch.classList.add('active');
+    else ch.classList.remove('active');
+  });
+  updateSearch();
+}
+
+document.getElementById('searchInput').addEventListener('input', () => {
+  searchQuery = document.getElementById('searchInput').value;
+  updateSearch();
+});
+
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runSearch();
+});
+
+updateSearch();
+</script>
+
+
+</body>
+</html>

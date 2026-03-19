@@ -1,0 +1,41 @@
+futo-services/
+│
+├── frontend/              ← All your HTML/CSS/JS files
+│   ├── index.html
+│   ├── search.html
+│   ├── auth.html
+│   ├── css/
+│   └── js/
+│
+├── backend/               ← Everything we build now
+│   ├── server.js          ← Entry point
+│   ├── .env               ← Secret keys (never share this)
+│   ├── package.json
+│   │
+│   ├── config/
+│   │   └── db.js          ← PostgreSQL connection
+│   │
+│   ├── routes/
+│   │   ├── auth.js        ← /api/auth/register, /api/auth/login
+│   │   ├── providers.js   ← /api/providers
+│   │   ├── services.js    ← /api/services
+│   │   ├── reviews.js     ← /api/reviews
+│   │   └── search.js      ← /api/search
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── providerController.js
+│   │   ├── serviceController.js
+│   │   └── reviewController.js
+│   │
+│   ├── middleware/
+│   │   ├── auth.js        ← JWT verification
+│   │   └── upload.js      ← File upload handling
+│   │
+│   └── models/
+│       ├── userModel.js
+│       ├── providerModel.js
+│       ├── serviceModel.js
+│       └── reviewModel.js
+│
+└── README.md

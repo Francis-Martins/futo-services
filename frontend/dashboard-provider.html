@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Provider Dashboard — FUTO Services</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+  <div class="nav-links">
+    <a href="search.html">Browse</a>
+  </div>
+  <div class="nav-cta">
+    <a href="provider-profile.html?id=1" class="btn btn-outline" style="font-size:0.82rem;">View My Profile</a>
+    <a href="index.html" class="btn btn-primary">Log Out</a>
+  </div>
+</nav>
+
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-avatar">BS</div>
+      <div>
+        <div class="sidebar-name">Bright Sparks</div>
+        <div class="sidebar-role">Provider Account</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Dashboard</div>
+      <div class="sidebar-link active" onclick="showTab('overview')"><span class="link-icon">📊</span> Overview</div>
+      <div class="sidebar-link" onclick="showTab('profile')"><span class="link-icon">👤</span> My Profile</div>
+      <div class="sidebar-link" onclick="showTab('services')"><span class="link-icon">🛠️</span> My Services</div>
+      <div class="sidebar-link" onclick="showTab('gallery')"><span class="link-icon">🖼️</span> Gallery</div>
+      <div class="sidebar-link" onclick="showTab('reviews')"><span class="link-icon">⭐</span> Reviews</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Account</div>
+      <div class="sidebar-link" onclick="showTab('settings')"><span class="link-icon">⚙️</span> Settings</div>
+      <div class="sidebar-link" onclick="window.location.href='index.html'"><span class="link-icon">🚪</span> Log Out</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview">
+      <div class="dashboard-header">
+        <h1>Good morning, Emeka 👋</h1>
+        <p>Here's how your profile is performing</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">👁️</div>
+          <div class="stat-value">247</div>
+          <div class="stat-label">Profile Views</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value">34</div>
+          <div class="stat-label">WhatsApp Contacts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value">4.8</div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value">34</div>
+          <div class="stat-label">Total Reviews</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div>
+          <!-- Profile Completeness -->
+          <div class="dash-card" style="margin-bottom:1.5rem;">
+            <div class="dash-card-header">
+              <h3>Profile Completeness</h3>
+              <span style="font-size:0.85rem;color:var(--clay);font-weight:600;">75%</span>
+            </div>
+            <div style="background:var(--border);border-radius:50px;height:8px;margin-bottom:1rem;">
+              <div style="background:var(--clay);height:8px;border-radius:50px;width:75%;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
+                <span style="color:var(--sage);">✅</span> Business name & description
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
+                <span style="color:var(--sage);">✅</span> WhatsApp & phone number
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
+                <span style="color:var(--sage);">✅</span> Services listed
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--mid-brown);">
+                <span style="color:var(--border);">⬜</span> Profile photo uploaded
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--mid-brown);">
+                <span style="color:var(--border);">⬜</span> Gallery photos added
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Reviews -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3>Recent Reviews</h3>
+              <a href="#" onclick="showTab('reviews')" style="font-size:0.8rem;color:var(--clay);">View all</a>
+            </div>
+            <div class="review-client-item">
+              <div class="review-avatar">AN</div>
+              <div>
+                <div style="font-weight:600;font-size:0.875rem;">Adaeze N.</div>
+                <div style="color:#E8A838;font-size:0.8rem;">★★★★★</div>
+                <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">Fixed my apartment wiring in under 2 hours. Very professional!</p>
+              </div>
+            </div>
+            <div class="review-client-item">
+              <div class="review-avatar">TB</div>
+              <div>
+                <div style="font-weight:600;font-size:0.875rem;">Tunde Bello</div>
+                <div style="color:#E8A838;font-size:0.8rem;">★★★★★</div>
+                <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">Reliable and affordable. Highly recommend for hostel repairs.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips Sidebar -->
+        <div>
+          <div class="dash-card" style="background:linear-gradient(135deg,var(--cream),white);margin-bottom:1rem;">
+            <h3 style="font-size:0.85rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">Quick Actions</h3>
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <button class="btn btn-primary w-full" onclick="showTab('services')" style="justify-content:center;">+ Add New Service</button>
+              <button class="btn btn-outline w-full" onclick="showTab('gallery')" style="justify-content:center;">📷 Upload Photos</button>
+              <a href="provider-profile.html?id=1" class="btn btn-sage w-full" style="justify-content:center;text-align:center;">👁️ Preview Profile</a>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <h3 style="font-size:0.85rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">💡 Growth Tips</h3>
+            <div style="display:flex;flex-direction:column;gap:0.65rem;font-size:0.82rem;color:var(--earth-light);">
+              <p>📸 Providers with gallery photos get <strong style="color:var(--clay)">3x</strong> more views</p>
+              <p>⭐ Responding quickly leads to better ratings</p>
+              <p>✏️ Complete your profile for higher search ranking</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="tab-profile" class="hidden">
+      <div class="dashboard-header">
+        <h1>Edit My Profile</h1>
+        <p>Update your business information</p>
+      </div>
+
+      <div style="max-width:700px;">
+        <div class="dash-card">
+
+          <!-- Profile Photo -->
+          <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif;flex-shrink:0;">BS</div>
+            <div>
+              <button class="btn btn-outline" onclick="showToast('Photo upload coming with backend!')">📷 Upload Photo</button>
+              <p class="form-hint mt-1">Recommended: Square image, at least 200x200px</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Business Name</label>
+            <input type="text" value="Bright Sparks Electrical" />
+          </div>
+          <div class="form-group">
+            <label>Your Full Name</label>
+            <input type="text" value="Chukwuemeka Obi" />
+          </div>
+          <div class="form-group">
+            <label>Service Category</label>
+            <select>
+              <option selected>Home Services</option>
+              <option>Cleaning</option>
+              <option>Digital Services</option>
+              <option>Tutoring</option>
+              <option>Food & Catering</option>
+              <option>Health & Wellness</option>
+              <option>Beauty & Fashion</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Business Description</label>
+            <textarea>Professional electrical services for homes and offices. 5+ years experience on FUTO campus and Owerri.</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>WhatsApp Number</label>
+              <input type="tel" value="+234 801 234 5678" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" value="+234 801 234 5678" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" value="brightsparkselec@gmail.com" />
+          </div>
+          <div class="form-group">
+            <label>Service Area</label>
+            <input type="text" value="FUTO Campus & Owerri" />
+          </div>
+          <button class="btn btn-primary btn-lg" onclick="showToast('Profile saved! (Demo mode)')">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICES TAB -->
+    <div id="tab-services" class="hidden">
+      <div class="dashboard-header">
+        <h1>My Services</h1>
+        <p>Manage the services you offer to clients</p>
+      </div>
+
+      <div style="max-width:700px;">
+        <div class="dash-card" style="margin-bottom:1.5rem;">
+          <div class="dash-card-header">
+            <h3>Active Services</h3>
+            <button class="btn btn-primary" style="font-size:0.8rem;padding:0.4rem 0.9rem;" onclick="toggleAddService()">+ Add Service</button>
+          </div>
+
+          <div class="service-manage-list" id="servicesList">
+            <div class="service-manage-item">
+              <div class="service-manage-left">
+                <span class="service-manage-icon">⚡</span>
+                <div>
+                  <div class="service-manage-name">Electrical Wiring</div>
+                  <div class="service-manage-desc">Full home and office electrical wiring</div>
+                </div>
+              </div>
+              <div class="service-actions">
+                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
+                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
+              </div>
+            </div>
+            <div class="service-manage-item">
+              <div class="service-manage-left">
+                <span class="service-manage-icon">🔧</span>
+                <div>
+                  <div class="service-manage-name">Fault Repair</div>
+                  <div class="service-manage-desc">Diagnose and fix electrical faults</div>
+                </div>
+              </div>
+              <div class="service-actions">
+                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
+                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
+              </div>
+            </div>
+            <div class="service-manage-item">
+              <div class="service-manage-left">
+                <span class="service-manage-icon">💡</span>
+                <div>
+                  <div class="service-manage-name">Installations</div>
+                  <div class="service-manage-desc">Ceiling fans, sockets, switches</div>
+                </div>
+              </div>
+              <div class="service-actions">
+                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
+                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Service Form -->
+        <div class="dash-card hidden" id="addServiceForm">
+          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Add New Service</h3>
+          <div class="form-group">
+            <label>Service Name</label>
+            <input type="text" id="newServiceName" placeholder="e.g. Generator Repair" />
+          </div>
+          <div class="form-group">
+            <label>Short Description</label>
+            <input type="text" id="newServiceDesc" placeholder="Brief description of this service" />
+          </div>
+          <div style="display:flex;gap:0.75rem;">
+            <button class="btn btn-primary" onclick="addService()">Add Service</button>
+            <button class="btn btn-outline" onclick="toggleAddService()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY TAB -->
+    <div id="tab-gallery" class="hidden">
+      <div class="dashboard-header">
+        <h1>Service Gallery</h1>
+        <p>Upload photos of your work to attract more clients</p>
+      </div>
+
+      <div style="max-width:700px;">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Photos (6)</h3>
+            <span style="font-size:0.8rem;color:var(--mid-brown);">Max 12 photos</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem;">
+            <div class="gallery-item" style="font-size:2rem;">⚡</div>
+            <div class="gallery-item" style="font-size:2rem;">🔧</div>
+            <div class="gallery-item" style="font-size:2rem;">💡</div>
+            <div class="gallery-item" style="font-size:2rem;">🔌</div>
+            <div class="gallery-item" style="font-size:2rem;">🛠️</div>
+            <div class="gallery-item" style="font-size:2rem;">⚡</div>
+          </div>
+
+          <div class="upload-zone" onclick="showToast('File upload ready when backend is connected!')">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">📷</div>
+            <p><strong>Click to upload photos</strong><br/>JPG, PNG up to 5MB each</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS TAB -->
+    <div id="tab-reviews" class="hidden">
+      <div class="dashboard-header">
+        <h1>Client Reviews</h1>
+        <p>See what clients are saying about your services</p>
+      </div>
+
+      <div style="max-width:700px;">
+        <div class="dash-card">
+          <div class="rating-summary" style="margin-bottom:1.5rem;">
+            <div class="rating-big">4.8</div>
+            <div>
+              <div class="rating-stars-big">★★★★★</div>
+              <div class="rating-total">34 reviews total</div>
+            </div>
+          </div>
+
+          <div class="reviews-list">
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar">AN</div>
+                <div>
+                  <div class="review-name">Adaeze N.</div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
+                    <span class="review-date">2 days ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">Fixed my apartment wiring in under 2 hours. Very professional!</p>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar">TB</div>
+                <div>
+                  <div class="review-name">Tunde Bello</div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
+                    <span class="review-date">1 week ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">Reliable and affordable. Highly recommend for hostel repairs.</p>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar">GO</div>
+                <div>
+                  <div class="review-name">Grace O.</div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★☆</span>
+                    <span class="review-date">2 weeks ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">Good work but arrived a bit late. Overall satisfied.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="hidden">
+      <div class="dashboard-header">
+        <h1>Account Settings</h1>
+        <p>Manage your account preferences</p>
+      </div>
+      <div style="max-width:500px;">
+        <div class="dash-card">
+          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Change Password</h3>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Password updated! (Demo mode)')">Update Password</button>
+        </div>
+
+        <div class="dash-card" style="margin-top:1rem;border:1.5px solid #FFD5CC;">
+          <h3 style="font-size:0.9rem;font-weight:600;color:#C0392B;margin-bottom:0.75rem;font-family:'DM Sans',sans-serif;">Danger Zone</h3>
+          <p style="font-size:0.85rem;color:var(--mid-brown);margin-bottom:1rem;">Deleting your account will remove your profile and all reviews permanently.</p>
+          <button class="btn" style="background:#FFF0EE;color:#C0392B;border:1px solid #FFB0A0;" onclick="showToast('Account deletion requires backend confirmation.')">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  // Redirect to login if not authenticated
+  const user = getUser();
+  if (!user) window.location.href = 'auth.html';
+
+  const tabs = ["overview", "profile", "services", "gallery", "reviews", "settings"];
+
+  function showTab(name) {
+    tabs.forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+    });
+    document.querySelectorAll(".sidebar-link").forEach(link => link.classList.remove("active"));
+    const links = document.querySelectorAll(".sidebar-link");
+    const tabIndex = tabs.indexOf(name);
+    if (links[tabIndex]) links[tabIndex].classList.add("active");
+  }
+
+  function toggleAddService() {
+    document.getElementById("addServiceForm").classList.toggle("hidden");
+  }
+
+  function addService() {
+    const name = document.getElementById("newServiceName").value.trim();
+    const desc = document.getElementById("newServiceDesc").value.trim();
+    if (!name) { showToast("Please enter a service name"); return; }
+    const list = document.getElementById("servicesList");
+    const item = document.createElement("div");
+    item.className = "service-manage-item";
+    item.innerHTML = `
+      <div class="service-manage-left">
+        <span class="service-manage-icon">🛠️</span>
+        <div>
+          <div class="service-manage-name">${name}</div>
+          <div class="service-manage-desc">${desc || "No description"}</div>
+        </div>
+      </div>
+      <div class="service-actions">
+        <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
+        <button class="btn-icon" onclick="removeService(this)">🗑️</button>
+      </div>
+    `;
+    list.appendChild(item);
+    document.getElementById("newServiceName").value = "";
+    document.getElementById("newServiceDesc").value = "";
+    toggleAddService();
+    showToast("Service added!");
+  }
+
+  function removeService(btn) {
+    btn.closest(".service-manage-item").remove();
+    showToast("Service removed");
+  }
+</script>
+</body>
+</html>

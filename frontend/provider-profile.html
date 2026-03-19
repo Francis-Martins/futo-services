@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Provider Profile — FUTO Services</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="js/api.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+  <div class="nav-links">
+    <a href="search.html">← Back to Search</a>
+  </div>
+  <div class="nav-cta">
+    <a href="auth.html" class="btn btn-outline">Log In</a>
+    <a href="auth.html?mode=register" class="btn btn-primary">Join Free</a>
+  </div>
+</nav>
+
+<div id="pageContent"></div>
+
+<!-- Review Modal -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Leave a Review</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p style="font-size:0.875rem;color:var(--mid-brown);margin-bottom:1.25rem;">Share your experience to help others in the community.</p>
+    <div class="form-group">
+      <label>Your Rating</label>
+      <div id="starRating" style="display:flex;gap:0.5rem;margin-top:0.25rem;">
+        <span class="star-btn" data-val="1" style="font-size:1.8rem;cursor:pointer;color:var(--border);">★</span>
+        <span class="star-btn" data-val="2" style="font-size:1.8rem;cursor:pointer;color:var(--border);">★</span>
+        <span class="star-btn" data-val="3" style="font-size:1.8rem;cursor:pointer;color:var(--border);">★</span>
+        <span class="star-btn" data-val="4" style="font-size:1.8rem;cursor:pointer;color:var(--border);">★</span>
+        <span class="star-btn" data-val="5" style="font-size:1.8rem;cursor:pointer;color:var(--border);">★</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Your Review</label>
+      <textarea id="reviewText" placeholder="How was the service? What did you like?"></textarea>
+    </div>
+    <button class="btn btn-primary w-full" onclick="submitReview()" style="justify-content:center;">Submit Review</button>
+    <p style="font-size:0.75rem;color:var(--mid-brown);text-align:center;margin-top:0.75rem;">You must be logged in to submit a review. <a href="auth.html" style="color:var(--clay)">Log in here</a></p>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/main.js"></script>
+<script >
+  let selectedRating = 0;
+
+async function loadProfile() {
+  const id = getParam('id');
+  if (!id) { window.location.href = 'search.html'; return; }
+
+  const result = await Providers.getById(id);
+  if (!result.provider) { window.location.href = 'search.html'; return; }
+
+  const p = result.provider;
+  document.title = `${p.business_name} — FUTO Services`;
+
+  document.getElementById('pageContent').innerHTML = `
+    <div class="profile-hero">
+      <div class="profile-top">
+        <div class="profile-avatar-lg">
+          ${p.profile_photo
+            ? `<img src="${p.profile_photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+            : p.business_name.charAt(0)}
+        </div>
+        <div class="profile-meta">
+          <h1>${p.business_name}</h1>
+          <p class="tagline">${p.description || ''}</p>
+          <div class="profile-badges">
+            <span class="badge badge-light">📍 ${p.area || 'FUTO'}</span>
+            <span class="badge badge-clay">⭐ ${p.avg_rating || 0} Rating</span>
+            <span class="badge badge-sage">${p.review_count || 0} Reviews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-body" style="padding-bottom:3rem;">
+      <div class="profile-grid">
+        <div class="profile-main">
+
+          <div class="profile-card">
+            <h3>About</h3>
+            <p style="color:var(--earth-light);font-size:0.9rem;line-height:1.7;">${p.description || ''}</p>
+          </div>
+
+          <div class="profile-card">
+            <h3>Services Offered</h3>
+            <div class="services-list">
+              ${p.services.length > 0
+                ? p.services.map(s => `
+                    <div class="service-item">
+                      <div class="service-icon">🛠️</div>
+                      <div class="service-item-info">
+                        <h4>${s.name}</h4>
+                        <p>${s.description || 'Contact provider for pricing'}</p>
+                      </div>
+                    </div>`).join('')
+                : '<p style="color:var(--mid-brown);font-size:0.9rem;">No services listed yet.</p>'
+              }
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <h3>Service Gallery</h3>
+            <div class="gallery-grid">
+              ${p.gallery.length > 0
+                ? p.gallery.map(g => `
+                    <div class="gallery-item">
+                      <img src="${g.image_url}" alt="Gallery image" />
+                    </div>`).join('')
+                : '<p style="color:var(--mid-brown);font-size:0.85rem;">No photos uploaded yet.</p>'
+              }
+            </div>
+          </div>
+
+          <div class="profile-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+              <h3 style="margin:0;border:none;padding:0;">Client Reviews</h3>
+              <button class="btn btn-primary" style="font-size:0.8rem;padding:0.4rem 1rem;" onclick="openModal()">+ Write Review</button>
+            </div>
+            <div class="rating-summary">
+              <div class="rating-big">${p.avg_rating || 0}</div>
+              <div>
+                <div class="rating-stars-big">${'★'.repeat(Math.round(p.avg_rating || 0))}${'☆'.repeat(5 - Math.round(p.avg_rating || 0))}</div>
+                <div class="rating-total">${p.review_count || 0} reviews</div>
+              </div>
+            </div>
+            <div class="reviews-list" id="reviewsList">
+              ${p.reviews.length > 0
+                ? p.reviews.map(r => `
+                    <div class="review-item">
+                      <div class="review-header">
+                        <div class="review-avatar">${r.client_name.charAt(0)}</div>
+                        <div>
+                          <div class="review-name">${r.client_name}</div>
+                          <span style="color:#E8A838;font-size:0.8rem;">${'★'.repeat(r.rating)}</span>
+                        </div>
+                      </div>
+                      <p class="review-text">${r.review_text}</p>
+                    </div>`).join('')
+                : '<p style="color:var(--mid-brown);font-size:0.875rem;">No reviews yet. Be the first!</p>'
+              }
+            </div>
+          </div>
+
+        </div>
+
+        <div>
+          <div class="contact-card">
+            <h3>Contact ${p.first_name}</h3>
+            <div class="contact-buttons">
+              <button class="contact-btn contact-btn-whatsapp" onclick="contactWhatsApp('${p.whatsapp}')">💬 Chat on WhatsApp</button>
+              <button class="contact-btn contact-btn-phone" onclick="contactPhone('${p.phone}')">📞 ${p.phone}</button>
+              <button class="contact-btn contact-btn-email" onclick="contactEmail('${p.email}')">✉️ Send Email</button>
+            </div>
+            <hr class="contact-divider"/>
+            <div class="contact-info-item">
+              <span>📍</span>
+              <div><strong>Service Area</strong>${p.area}</div>
+            </div>
+            <div class="contact-info-item">
+              <span>📧</span>
+              <div><strong>Email</strong>${p.email}</div>
+            </div>
+            <hr class="contact-divider"/>
+            <p style="font-size:0.75rem;color:var(--mid-brown);text-align:center;line-height:1.6;">
+              💡 Mention you found them on <strong>FUTO Services</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Star rating interaction
+  document.querySelectorAll('.star-btn').forEach(star => {
+    star.addEventListener('click', () => {
+      selectedRating = parseInt(star.dataset.val);
+      document.querySelectorAll('.star-btn').forEach((s, i) => {
+        s.style.color = i < selectedRating ? '#E8A838' : 'var(--border)';
+      });
+    });
+  });
+}
+
+function contactWhatsApp(number) {
+  const msg = encodeURIComponent('Hi, I found you on FUTO Services and I\'d like to enquire about your services.');
+  window.open(`https://wa.me/${number}?text=${msg}`, '_blank');
+}
+
+function contactPhone(phone) {
+  window.open(`tel:${phone}`, '_blank');
+}
+
+function contactEmail(email) {
+  window.open(`mailto:${email}?subject=Service Enquiry from FUTO Services`, '_blank');
+}
+
+function openModal()  { document.getElementById('reviewModal').classList.add('open'); }
+function closeModal() { document.getElementById('reviewModal').classList.remove('open'); }
+
+async function submitReview() {
+  const text = document.getElementById('reviewText').value.trim();
+  if (!selectedRating) { showToast('Please select a star rating'); return; }
+  if (!text)           { showToast('Please write a review'); return; }
+
+  const user = getUser();
+  if (!user) {
+    showToast('Please log in to submit a review');
+    setTimeout(() => window.location.href = 'auth.html', 1500);
+    return;
+  }
+
+  const id     = getParam('id');
+  const result = await Reviews.submit(id, { rating: selectedRating, review_text: text });
+
+  if (result.review) {
+    showToast('Review submitted successfully!');
+    closeModal();
+    loadProfile(); // Reload to show new review
+  } else {
+    showToast(result.message || 'Failed to submit review');
+  }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

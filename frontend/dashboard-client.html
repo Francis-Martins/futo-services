@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Client Dashboard — FUTO Services</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+  <div class="nav-links">
+    <a href="search.html">Browse Services</a>
+  </div>
+  <div class="nav-cta">
+    <a href="index.html" class="btn btn-primary">Log Out</a>
+  </div>
+</nav>
+
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-avatar">CO</div>
+      <div>
+        <div class="sidebar-name">Chioma Obi</div>
+        <div class="sidebar-role">Client Account</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">My Account</div>
+      <div class="sidebar-link active" onclick="showTab('overview')"><span class="link-icon">🏠</span> Overview</div>
+      <div class="sidebar-link" onclick="showTab('reviews')"><span class="link-icon">⭐</span> My Reviews</div>
+      <div class="sidebar-link" onclick="showTab('saved')"><span class="link-icon">🔖</span> Saved Providers</div>
+      <div class="sidebar-link" onclick="showTab('settings')"><span class="link-icon">⚙️</span> Settings</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Explore</div>
+      <div class="sidebar-link" onclick="window.location.href='search.html'"><span class="link-icon">🔍</span> Search Services</div>
+      <div class="sidebar-link" onclick="window.location.href='index.html'"><span class="link-icon">🚪</span> Log Out</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dashboard-main">
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview">
+      <div class="dashboard-header">
+        <h1>Welcome back, Chioma 👋</h1>
+        <p>Find and manage your service providers</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-value">12</div>
+          <div class="stat-label">Searches Made</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-value">5</div>
+          <div class="stat-label">Providers Contacted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-value">3</div>
+          <div class="stat-label">Reviews Left</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔖</div>
+          <div class="stat-value">4</div>
+          <div class="stat-label">Saved Providers</div>
+        </div>
+      </div>
+
+      <!-- Quick Search -->
+      <div class="dash-card" style="margin-bottom:1.5rem;">
+        <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">Quick Search</h3>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <div class="search-input-wrap" style="flex:1;min-width:200px;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="dashSearch" placeholder="Search for a service..." />
+          </div>
+          <button class="btn btn-primary" onclick="goSearch(document.getElementById('dashSearch').value)">Search</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap;">
+          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('cleaning')">🧹 Cleaning</button>
+          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('tutoring')">📚 Tutoring</button>
+          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('food')">🍲 Food</button>
+          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('design')">💻 Design</button>
+          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('electrical')">⚡ Electrical</button>
+        </div>
+      </div>
+
+      <!-- Recently Viewed -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3>Recently Viewed Providers</h3>
+          <a href="search.html" style="font-size:0.8rem;color:var(--clay);">Browse all →</a>
+        </div>
+        <div class="providers-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+          ${renderProviderCardPlaceholder(PROVIDERS[0])}
+          ${renderProviderCardPlaceholder(PROVIDERS[1])}
+          ${renderProviderCardPlaceholder(PROVIDERS[5])}
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS TAB -->
+    <div id="tab-reviews" class="hidden">
+      <div class="dashboard-header">
+        <h1>My Reviews</h1>
+        <p>Reviews you've left for service providers</p>
+      </div>
+      <div style="max-width:700px;">
+        <div class="dash-card">
+          <div class="reviews-list">
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar" style="background:var(--sage);">CO</div>
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;">
+                    <div class="review-name">For: PureClean Services</div>
+                    <a href="provider-profile.html?id=2" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
+                    <span class="review-date">3 days ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">My room has never been cleaner. Worth every naira!</p>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar" style="background:var(--sage);">CO</div>
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;">
+                    <div class="review-name">For: TechTutor Academy</div>
+                    <a href="provider-profile.html?id=6" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
+                    <span class="review-date">1 week ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">Passed my programming exam because of the tutoring. Amazing!</p>
+            </div>
+            <div class="review-item">
+              <div class="review-header">
+                <div class="review-avatar" style="background:var(--sage);">CO</div>
+                <div style="flex:1;">
+                  <div style="display:flex;justify-content:space-between;">
+                    <div class="review-name">For: Mama Cooks Kitchen</div>
+                    <a href="provider-profile.html?id=7" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <span style="color:#E8A838;font-size:0.8rem;">★★★★☆</span>
+                    <span class="review-date">2 weeks ago</span>
+                  </div>
+                </div>
+              </div>
+              <p class="review-text">Delicious food delivered hot. Slight delay but worth it!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED TAB -->
+    <div id="tab-saved" class="hidden">
+      <div class="dashboard-header">
+        <h1>Saved Providers</h1>
+        <p>Your bookmarked service providers</p>
+      </div>
+      <div class="providers-grid" id="savedGrid"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="hidden">
+      <div class="dashboard-header">
+        <h1>Account Settings</h1>
+        <p>Manage your profile</p>
+      </div>
+      <div style="max-width:500px;">
+        <div class="dash-card" style="margin-bottom:1rem;">
+          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Personal Details</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" value="Chioma" />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" value="Obi" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="chioma.obi@gmail.com" />
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Profile updated! (Demo mode)')">Save Changes</button>
+        </div>
+
+        <div class="dash-card">
+          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Change Password</h3>
+          <div class="form-group">
+            <label>Current Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Password updated! (Demo mode)')">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  // Redirect to login if not authenticated
+  const user = getUser();
+  if (!user) window.location.href = 'auth.html';
+
+  // Saved providers (simulated)
+  const savedIds = [2, 6, 7, 3];
+  document.getElementById("savedGrid").innerHTML = savedIds.map(id => {
+    const p = PROVIDERS.find(x => x.id === id);
+    return p ? renderProviderCard(p) : "";
+  }).join("");
+
+  // Inline mini-renderer for recently viewed (same as card)
+  function renderProviderCardPlaceholder(p) {
+    return renderProviderCard(p);
+  }
+
+  // Tabs
+  const tabs = ["overview", "reviews", "saved", "settings"];
+  function showTab(name) {
+    tabs.forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+    document.querySelectorAll(".sidebar-link").forEach(link => link.classList.remove("active"));
+    const links = document.querySelectorAll(".sidebar-link");
+    const idx = tabs.indexOf(name);
+    if (links[idx]) links[idx].classList.add("active");
+  }
+
+  document.getElementById("dashSearch").addEventListener("keydown", e => {
+    if (e.key === "Enter") goSearch(document.getElementById("dashSearch").value);
+  });
+
+  // Render recently viewed
+  document.querySelector("#tab-overview .providers-grid").innerHTML =
+    [PROVIDERS[0], PROVIDERS[1], PROVIDERS[5]].map(renderProviderCard).join("");
+</script>
+</body>
+</html>
