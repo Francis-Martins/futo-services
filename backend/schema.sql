@@ -1,4 +1,4 @@
--- USERS TABLE
+ 
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
   first_name VARCHAR(100) NOT NULL,
@@ -9,7 +9,6 @@ CREATE TABLE users (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- PROVIDERS TABLE
 CREATE TABLE providers (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -26,7 +25,6 @@ CREATE TABLE providers (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- SERVICES TABLE
 CREATE TABLE services (
   id SERIAL PRIMARY KEY,
   provider_id INTEGER REFERENCES providers(id) ON DELETE CASCADE,
@@ -35,7 +33,6 @@ CREATE TABLE services (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- GALLERY TABLE
 CREATE TABLE gallery (
   id SERIAL PRIMARY KEY,
   provider_id INTEGER REFERENCES providers(id) ON DELETE CASCADE,
@@ -43,7 +40,6 @@ CREATE TABLE gallery (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
--- REVIEWS TABLE
 CREATE TABLE reviews (
   id SERIAL PRIMARY KEY,
   provider_id INTEGER REFERENCES providers(id) ON DELETE CASCADE,

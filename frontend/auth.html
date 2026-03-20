@@ -14,7 +14,7 @@
   <!-- LEFT PANEL -->
   <div class="auth-left">
     <div>
-      <a href="index.html" class="nav-logo" style="color:white;margin-bottom:2rem;display:block;">FUTO <span style="color: #5BAF7E">Services</span></a>
+      <a href="index.html" class="nav-logo" style="color:white;margin-bottom:2rem;display:block;">FUTO <span style="color:#5BAF7E">Services</span></a>
       <h2 id="leftTitle">Join the FUTO Services Community</h2>
       <p id="leftSubtitle">Whether you're looking for services or offering them, FUTO Services connects you with the right people on campus.</p>
 
@@ -43,7 +43,7 @@
   <div style="display:flex;align-items:center;justify-content:center;padding:3rem 2rem;overflow-y:auto;">
     <div style="width:100%;max-width:460px;">
 
-      <!-- Mode Toggle: Login / Register -->
+      <!-- Mode Toggle -->
       <div style="display:flex;gap:1.5rem;margin-bottom:2rem;border-bottom:2px solid var(--border);padding-bottom:1rem;">
         <button class="mode-tab active" id="loginTab" onclick="switchMode('login')" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;padding:0;color:var(--clay);border-bottom:2px solid var(--clay);padding-bottom:1rem;margin-bottom:-1.1rem;">Log In</button>
         <button class="mode-tab" id="registerTab" onclick="switchMode('register')" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;padding:0;color:var(--mid-brown);border-bottom:2px solid transparent;padding-bottom:1rem;margin-bottom:-1.1rem;">Create Account</button>
@@ -56,19 +56,18 @@
 
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" placeholder="yourname@gmail.com" />
+          <input type="email" id="loginEmail" placeholder="yourname@gmail.com" />
         </div>
         <div class="form-group">
           <label>Password</label>
-          <input type="password" placeholder="Enter your password" />
+          <input type="password" id="loginPassword" placeholder="Enter your password" />
         </div>
         <div style="text-align:right;margin-bottom:1.25rem;">
           <a href="#" style="font-size:0.82rem;color:var(--clay);">Forgot password?</a>
         </div>
-        <button class="btn btn-primary w-full btn-lg" onclick="handleLogin()" style="justify-content:center;width:100%;">Log In →</button>
+        <button class="btn btn-primary w-full btn-lg" id="loginBtn" onclick="handleLogin()" style="justify-content:center;width:100%;">Log In →</button>
 
         <div class="form-divider"><span>or</span></div>
-
         <p style="text-align:center;font-size:0.875rem;color:var(--mid-brown);">Don't have an account? <a href="#" onclick="switchMode('register')" style="color:var(--clay);font-weight:600;">Create one free</a></p>
       </div>
 
@@ -88,20 +87,20 @@
           <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
-              <input type="text" placeholder="Chidi" />
+              <input type="text" id="clientFirstName" placeholder="Chidi" />
             </div>
             <div class="form-group">
               <label>Last Name</label>
-              <input type="text" placeholder="Okonkwo" />
+              <input type="text" id="clientLastName" placeholder="Okonkwo" />
             </div>
           </div>
           <div class="form-group">
             <label>Email Address</label>
-            <input type="email" placeholder="yourname@gmail.com" />
+            <input type="email" id="clientEmail" placeholder="yourname@gmail.com" />
           </div>
           <div class="form-group">
             <label>Password</label>
-            <input type="password" placeholder="Create a secure password" />
+            <input type="password" id="clientPassword" placeholder="Create a secure password" />
           </div>
           <p style="font-size:0.78rem;color:var(--mid-brown);margin-bottom:1.25rem;">
             ✅ As a client you can browse services, contact providers, and leave verified reviews.
@@ -112,17 +111,17 @@
         <div id="providerFields" class="hidden">
           <div class="form-group">
             <label>Business / Provider Name</label>
-            <input type="text" placeholder="e.g. Bright Sparks Electrical" />
+            <input type="text" id="providerBusinessName" placeholder="e.g. Bright Sparks Electrical" />
           </div>
           <div class="form-row">
             <div class="form-group">
               <label>Your Full Name</label>
-              <input type="text" placeholder="Emeka Obi" />
+              <input type="text" id="providerFullName" placeholder="Emeka Obi" />
             </div>
             <div class="form-group">
               <label>Service Category</label>
-              <select>
-                <option>Select category...</option>
+              <select id="providerCategory">
+                <option value="">Select category...</option>
                 <option>Home Services</option>
                 <option>Cleaning</option>
                 <option>Digital Services</option>
@@ -137,38 +136,37 @@
           <div class="form-row">
             <div class="form-group">
               <label>WhatsApp Number</label>
-              <input type="tel" placeholder="+234 801 234 5678" />
+              <input type="tel" id="providerWhatsapp" placeholder="+234 801 234 5678" />
             </div>
             <div class="form-group">
               <label>Phone Number</label>
-              <input type="tel" placeholder="+234 801 234 5678" />
+              <input type="tel" id="providerPhone" placeholder="+234 801 234 5678" />
             </div>
           </div>
           <div class="form-group">
             <label>Email Address</label>
-            <input type="email" placeholder="business@gmail.com" />
+            <input type="email" id="providerEmail" placeholder="business@gmail.com" />
           </div>
           <div class="form-group">
             <label>Service Area</label>
-            <input type="text" placeholder="e.g. FUTO Campus, Ihiagwa, Owerri" />
+            <input type="text" id="providerArea" placeholder="e.g. FUTO Campus, Ihiagwa, Owerri" />
           </div>
           <div class="form-group">
             <label>Short Business Description</label>
-            <textarea placeholder="Tell potential clients what you do and why they should choose you..."></textarea>
+            <textarea id="providerDescription" placeholder="Tell potential clients what you do and why they should choose you..."></textarea>
           </div>
           <div class="form-group">
             <label>Password</label>
-            <input type="password" placeholder="Create a secure password" />
+            <input type="password" id="providerPassword" placeholder="Create a secure password" />
           </div>
           <p style="font-size:0.78rem;color:var(--mid-brown);margin-bottom:1rem;">
             🛠️ As a provider you can create your full profile, list all your services, upload photos, and receive client enquiries.
           </p>
         </div>
 
-        <button class="btn btn-primary w-full btn-lg" onclick="handleRegister()" style="justify-content:center;width:100%;">Create Account →</button>
+        <button class="btn btn-primary w-full btn-lg" id="registerBtn" onclick="handleRegister()" style="justify-content:center;width:100%;">Create Account →</button>
 
         <p style="text-align:center;font-size:0.82rem;color:var(--mid-brown);margin-top:1rem;">Already have an account? <a href="#" onclick="switchMode('login')" style="color:var(--clay);font-weight:600;">Log in</a></p>
-
         <p style="text-align:center;font-size:0.72rem;color:var(--mid-brown);margin-top:1rem;line-height:1.6;">By creating an account you agree to our <a href="#" style="color:var(--clay);">Terms of Use</a> and <a href="#" style="color:var(--clay);">Privacy Policy</a>.</p>
       </div>
 
@@ -180,162 +178,158 @@
 <div id="toast" class="toast"></div>
 
 <script>
-  // --- HELPER FUNCTIONS (The missing pieces) ---
-  
-  function getParam(name) {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get(name);
-  }
-
-  function showToast(message, type = 'success') {
-    const toast = document.getElementById('toast');
-    if (!toast) {
-      alert(message); // Fallback if HTML element is missing
-      return;
-    }
-    toast.textContent = message;
-    toast.className = 'toast show'; // Reset and add show
-    if (type === 'error') toast.style.backgroundColor = '#e74c3c';
-    else toast.style.backgroundColor = '#333';
-
-    setTimeout(() => {
-      toast.classList.remove('show');
-    }, 3000);
-  }
-
-  // --- UI STATE & INITIALIZATION ---
-
   let currentMode = "login";
   let currentRole = "client";
 
-  // Wrap in DOMContentLoaded to ensure HTML is ready
+  // ── HELPER ──
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    if (!toast) { alert(message); return; }
+    toast.textContent = message;
+    toast.className = 'toast show';
+    toast.style.backgroundColor = type === 'error' ? '#e74c3c' : '#333';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ── URL PARAMS ──
   document.addEventListener('DOMContentLoaded', () => {
-    const urlMode = getParam("mode");
-    const urlRole = getParam("role");
-    if (urlMode === "register") switchMode("register");
-    if (urlRole === "provider") switchRole("provider");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'register') switchMode('register');
+    if (params.get('role') === 'provider') switchRole('provider');
+
+    // Redirect if already logged in
+    const user = getUser();
+    if (user) {
+      window.location.href = user.role === 'provider' ? 'dashboard-provider.html' : 'dashboard-client.html';
+    }
   });
 
+  // ── SWITCH MODE ──
   function switchMode(mode) {
     currentMode = mode;
-    document.getElementById("loginForm").classList.toggle("hidden", mode !== "login");
-    document.getElementById("registerForm").classList.toggle("hidden", mode !== "register");
-    
-    // Simple tab styling
-    const lTab = document.getElementById("loginTab");
-    const rTab = document.getElementById("registerTab");
-    
-    lTab.style.color = mode === "login" ? "var(--clay)" : "var(--mid-brown)";
-    lTab.style.borderBottomColor = mode === "login" ? "var(--clay)" : "transparent";
-    lTab.style.fontWeight = mode === "login" ? "600" : "500";
-    
-    rTab.style.color = mode === "register" ? "var(--clay)" : "var(--mid-brown)";
-    rTab.style.borderBottomColor = mode === "register" ? "var(--clay)" : "transparent";
-    rTab.style.fontWeight = mode === "register" ? "600" : "500";
+    document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+
+    const lTab = document.getElementById('loginTab');
+    const rTab = document.getElementById('registerTab');
+    lTab.style.color = mode === 'login' ? 'var(--clay)' : 'var(--mid-brown)';
+    lTab.style.borderBottomColor = mode === 'login' ? 'var(--clay)' : 'transparent';
+    lTab.style.fontWeight = mode === 'login' ? '600' : '500';
+    rTab.style.color = mode === 'register' ? 'var(--clay)' : 'var(--mid-brown)';
+    rTab.style.borderBottomColor = mode === 'register' ? 'var(--clay)' : 'transparent';
+    rTab.style.fontWeight = mode === 'register' ? '600' : '500';
   }
 
+  // ── SWITCH ROLE ──
   function switchRole(role) {
     currentRole = role;
-    document.getElementById("clientTab").classList.toggle("active", role === "client");
-    document.getElementById("providerTab").classList.toggle("active", role === "provider");
-    document.getElementById("clientFields").classList.toggle("hidden", role !== "client");
-    document.getElementById("providerFields").classList.toggle("hidden", role !== "provider");
+    document.getElementById('clientTab').classList.toggle('active', role === 'client');
+    document.getElementById('providerTab').classList.toggle('active', role === 'provider');
+    document.getElementById('clientFields').classList.toggle('hidden', role !== 'client');
+    document.getElementById('providerFields').classList.toggle('hidden', role !== 'provider');
   }
 
-  // --- AUTH LOGIC ---
-
+  // ── LOGIN ──
   async function handleLogin() {
-    const email = document.querySelector('#loginForm input[type="email"]').value.trim();
-    const password = document.querySelector('#loginForm input[type="password"]').value.trim();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
 
     if (!email || !password) {
       showToast('Please fill in all fields', 'error');
       return;
     }
 
-    const btn = document.querySelector('#loginForm .btn-primary');
+    const btn = document.getElementById('loginBtn');
     btn.textContent = 'Logging in...';
     btn.disabled = true;
 
-    try {
-      const result = await Auth.login({ email, password });
-      if (result.token) {
-        saveAuth(result.token, result.user);
-        showToast('Login successful!');
-        setTimeout(() => {
-          window.location.href = result.user.role === 'provider' 
-            ? 'dashboard-provider.html' 
-            : 'dashboard-client.html';
-        }, 1000);
-      } else {
-        throw new Error(result.message || 'Login failed');
-      }
-    } catch (err) {
-      showToast(err.message, 'error');
+    const result = await Auth.login({ email, password });
+
+    if (result.token) {
+      saveAuth(result.token, result.user);
+      showToast('Login successful!');
+      setTimeout(() => {
+        window.location.href = result.user.role === 'provider'
+          ? 'dashboard-provider.html'
+          : 'dashboard-client.html';
+      }, 1000);
+    } else {
+      showToast(result.error || result.message || 'Login failed. Check your credentials.', 'error');
       btn.textContent = 'Log In →';
       btn.disabled = false;
     }
   }
 
+  // ── REGISTER ──
   async function handleRegister() {
-    const role = currentRole;
-    
-    // Scoping the search to the active role fields to avoid grabbing the wrong inputs
-    const container = role === 'client' ? '#clientFields' : '#providerFields';
-    const email = document.querySelector(`${container} input[type="email"]`).value.trim();
-    const password = document.querySelector(`${container} input[type="password"]`).value.trim();
+    const btn = document.getElementById('registerBtn');
 
-    if (!email || !password) {
-      showToast('Please enter email and password', 'error');
-      return;
-    }
+    let payload = { role: currentRole };
 
-    let first_name, last_name;
-    if (role === 'client') {
-      const names = document.querySelectorAll('#clientFields input[type="text"]');
-      first_name = names[0].value.trim();
-      last_name = names[1].value.trim();
+    if (currentRole === 'client') {
+      const firstName = document.getElementById('clientFirstName').value.trim();
+      const lastName = document.getElementById('clientLastName').value.trim();
+      const email = document.getElementById('clientEmail').value.trim();
+      const password = document.getElementById('clientPassword').value.trim();
+
+      if (!firstName || !lastName || !email || !password) {
+        showToast('Please fill in all fields', 'error');
+        return;
+      }
+      payload = { ...payload, first_name: firstName, last_name: lastName, email, password };
+
     } else {
-      first_name = document.querySelector('#providerFields input[placeholder*="Full Name"]').value.trim();
-      last_name = '';
+      const businessName = document.getElementById('providerBusinessName').value.trim();
+      const fullName = document.getElementById('providerFullName').value.trim();
+      const category = document.getElementById('providerCategory').value;
+      const whatsapp = document.getElementById('providerWhatsapp').value.trim();
+      const phone = document.getElementById('providerPhone').value.trim();
+      const email = document.getElementById('providerEmail').value.trim();
+      const area = document.getElementById('providerArea').value.trim();
+      const description = document.getElementById('providerDescription').value.trim();
+      const password = document.getElementById('providerPassword').value.trim();
+
+      if (!businessName || !fullName || !email || !password || !category || category === '') {
+        showToast('Please fill in all required fields', 'error');
+        return;
+      }
+
+      // Split full name into first/last for the users table
+      const nameParts = fullName.split(' ');
+      const first_name = nameParts[0];
+      const last_name = nameParts.slice(1).join(' ') || '';
+
+      payload = { ...payload, first_name, last_name, email, password,
+                  business_name: businessName, category, whatsapp, phone, area, description };
     }
 
-    const btn = document.querySelector('#registerForm .btn-primary');
     btn.textContent = 'Creating account...';
     btn.disabled = true;
 
-    try {
-      const result = await Auth.register({ first_name, last_name, email, password, role });
+    const result = await Auth.register(payload);
 
-      if (result.token) {
-        saveAuth(result.token, result.user);
-        
-        if (role === 'provider') {
-          const inputs = document.querySelectorAll('#providerFields input, #providerFields select, #providerFields textarea');
-          await Providers.create({
-            business_name: inputs[0].value,
-            category: inputs[2].value,
-            whatsapp: inputs[3].value,
-            phone: inputs[4].value,
-            email: inputs[5].value,
-            area: inputs[6].value,
-            description: inputs[7].value
-          });
-        }
-
-        showToast('Account created!');
-        setTimeout(() => {
-          window.location.href = role === 'provider' ? 'dashboard-provider.html' : 'dashboard-client.html';
-        }, 1000);
-      } else {
-        throw new Error(result.message || 'Registration failed');
-      }
-    } catch (err) {
-      showToast(err.message, 'error');
+    if (result.token) {
+      saveAuth(result.token, result.user);
+      showToast('Account created! Welcome 🎉');
+      setTimeout(() => {
+        window.location.href = currentRole === 'provider'
+          ? 'dashboard-provider.html'
+          : 'dashboard-client.html';
+      }, 1000);
+    } else {
+      showToast(result.error || result.message || 'Registration failed. Try again.', 'error');
       btn.textContent = 'Create Account →';
       btn.disabled = false;
     }
   }
+
+  // ── ENTER KEY SUPPORT ──
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (currentMode === 'login') handleLogin();
+      else handleRegister();
+    }
+  });
 </script>
 </body>
 </html>

@@ -14,7 +14,7 @@
     <a href="search.html">Browse Services</a>
   </div>
   <div class="nav-cta">
-    <a href="index.html" class="btn btn-primary">Log Out</a>
+    <a href="index.html" class="btn btn-primary" onclick="logout(); return false;">Log Out</a>
   </div>
 </nav>
 
@@ -23,9 +23,9 @@
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-profile">
-      <div class="sidebar-avatar">CO</div>
+      <div class="sidebar-avatar" id="sidebarInitials">…</div>
       <div>
-        <div class="sidebar-name">Chioma Obi</div>
+        <div class="sidebar-name" id="sidebarName">Loading…</div>
         <div class="sidebar-role">Client Account</div>
       </div>
     </div>
@@ -41,7 +41,7 @@
     <div class="sidebar-section">
       <div class="sidebar-section-title">Explore</div>
       <div class="sidebar-link" onclick="window.location.href='search.html'"><span class="link-icon">🔍</span> Search Services</div>
-      <div class="sidebar-link" onclick="window.location.href='index.html'"><span class="link-icon">🚪</span> Log Out</div>
+      <div class="sidebar-link" onclick="logout()"><span class="link-icon">🚪</span> Log Out</div>
     </div>
   </aside>
 
@@ -51,29 +51,29 @@
     <!-- OVERVIEW TAB -->
     <div id="tab-overview">
       <div class="dashboard-header">
-        <h1>Welcome back, Chioma 👋</h1>
+        <h1 id="greetingText">Welcome back 👋</h1>
         <p>Find and manage your service providers</p>
       </div>
 
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-icon">🔍</div>
-          <div class="stat-value">12</div>
+          <div class="stat-value" id="statSearches">—</div>
           <div class="stat-label">Searches Made</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">💬</div>
-          <div class="stat-value">5</div>
+          <div class="stat-value" id="statContacted">—</div>
           <div class="stat-label">Providers Contacted</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">⭐</div>
-          <div class="stat-value">3</div>
+          <div class="stat-value" id="statReviews">—</div>
           <div class="stat-label">Reviews Left</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">🔖</div>
-          <div class="stat-value">4</div>
+          <div class="stat-value" id="statSaved">—</div>
           <div class="stat-label">Saved Providers</div>
         </div>
       </div>
@@ -97,16 +97,14 @@
         </div>
       </div>
 
-      <!-- Recently Viewed -->
+      <!-- Featured Providers -->
       <div class="dash-card">
         <div class="dash-card-header">
-          <h3>Recently Viewed Providers</h3>
+          <h3>Featured Providers</h3>
           <a href="search.html" style="font-size:0.8rem;color:var(--clay);">Browse all →</a>
         </div>
-        <div class="providers-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
-          ${renderProviderCardPlaceholder(PROVIDERS[0])}
-          ${renderProviderCardPlaceholder(PROVIDERS[1])}
-          ${renderProviderCardPlaceholder(PROVIDERS[5])}
+        <div class="providers-grid" id="featuredGrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+          <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading providers…</p>
         </div>
       </div>
     </div>
@@ -119,55 +117,8 @@
       </div>
       <div style="max-width:700px;">
         <div class="dash-card">
-          <div class="reviews-list">
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar" style="background:var(--sage);">CO</div>
-                <div style="flex:1;">
-                  <div style="display:flex;justify-content:space-between;">
-                    <div class="review-name">For: PureClean Services</div>
-                    <a href="provider-profile.html?id=2" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
-                    <span class="review-date">3 days ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">My room has never been cleaner. Worth every naira!</p>
-            </div>
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar" style="background:var(--sage);">CO</div>
-                <div style="flex:1;">
-                  <div style="display:flex;justify-content:space-between;">
-                    <div class="review-name">For: TechTutor Academy</div>
-                    <a href="provider-profile.html?id=6" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
-                    <span class="review-date">1 week ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">Passed my programming exam because of the tutoring. Amazing!</p>
-            </div>
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar" style="background:var(--sage);">CO</div>
-                <div style="flex:1;">
-                  <div style="display:flex;justify-content:space-between;">
-                    <div class="review-name">For: Mama Cooks Kitchen</div>
-                    <a href="provider-profile.html?id=7" style="font-size:0.75rem;color:var(--clay);">View Profile</a>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★☆</span>
-                    <span class="review-date">2 weeks ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">Delicious food delivered hot. Slight delay but worth it!</p>
-            </div>
+          <div class="reviews-list" id="myReviewsList">
+            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading your reviews…</p>
           </div>
         </div>
       </div>
@@ -179,7 +130,9 @@
         <h1>Saved Providers</h1>
         <p>Your bookmarked service providers</p>
       </div>
-      <div class="providers-grid" id="savedGrid"></div>
+      <div class="providers-grid" id="savedGrid">
+        <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No saved providers yet. Browse and save providers you like!</p>
+      </div>
     </div>
 
     <!-- SETTINGS TAB -->
@@ -194,31 +147,31 @@
           <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
-              <input type="text" value="Chioma" />
+              <input type="text" id="fieldFirstName" placeholder="First name" />
             </div>
             <div class="form-group">
               <label>Last Name</label>
-              <input type="text" value="Obi" />
+              <input type="text" id="fieldLastName" placeholder="Last name" />
             </div>
           </div>
           <div class="form-group">
             <label>Email</label>
-            <input type="email" value="chioma.obi@gmail.com" />
+            <input type="email" id="fieldEmail" placeholder="your@email.com" />
           </div>
-          <button class="btn btn-primary" onclick="showToast('Profile updated! (Demo mode)')">Save Changes</button>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
         </div>
 
         <div class="dash-card">
           <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Change Password</h3>
           <div class="form-group">
             <label>Current Password</label>
-            <input type="password" placeholder="••••••••" />
+            <input type="password" id="currentPassword" placeholder="••••••••" />
           </div>
           <div class="form-group">
             <label>New Password</label>
-            <input type="password" placeholder="••••••••" />
+            <input type="password" id="newPassword" placeholder="••••••••" />
           </div>
-          <button class="btn btn-primary" onclick="showToast('Password updated! (Demo mode)')">Update Password</button>
+          <button class="btn btn-primary" onclick="showToast('Password update coming soon!')">Update Password</button>
         </div>
       </div>
     </div>
@@ -228,25 +181,14 @@
 
 <div id="toast" class="toast"></div>
 
+<script src="js/api.js"></script>
 <script src="js/main.js"></script>
 <script>
-  // Redirect to login if not authenticated
+  // ── AUTH GUARD ──
   const user = getUser();
   if (!user) window.location.href = 'auth.html';
 
-  // Saved providers (simulated)
-  const savedIds = [2, 6, 7, 3];
-  document.getElementById("savedGrid").innerHTML = savedIds.map(id => {
-    const p = PROVIDERS.find(x => x.id === id);
-    return p ? renderProviderCard(p) : "";
-  }).join("");
-
-  // Inline mini-renderer for recently viewed (same as card)
-  function renderProviderCardPlaceholder(p) {
-    return renderProviderCard(p);
-  }
-
-  // Tabs
+  // ── TABS ──
   const tabs = ["overview", "reviews", "saved", "settings"];
   function showTab(name) {
     tabs.forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
@@ -256,13 +198,128 @@
     if (links[idx]) links[idx].classList.add("active");
   }
 
+  // ── HELPERS ──
+  function getInitials(name) {
+    if (!name) return '?';
+    return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+  function renderStarsStr(rating) {
+    const full = Math.round(rating || 0);
+    return '★'.repeat(full) + '☆'.repeat(5 - full);
+  }
+  function timeAgo(dateStr) {
+    if (!dateStr) return '';
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const days = Math.floor(diff / 86400000);
+    if (days === 0) return 'Today';
+    if (days === 1) return '1 day ago';
+    if (days < 7) return `${days} days ago`;
+    if (days < 14) return '1 week ago';
+    return `${Math.floor(days / 7)} weeks ago`;
+  }
+
+  // ── LOAD DASHBOARD ──
+  async function loadDashboard() {
+    // Greeting
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Welcome back' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const firstName = user.first_name || user.name?.split(' ')[0] || 'there';
+    document.getElementById('greetingText').textContent = `${greeting}, ${firstName} 👋`;
+
+    // Sidebar
+    const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.name || 'My Account';
+    document.getElementById('sidebarName').textContent = fullName;
+    document.getElementById('sidebarInitials').textContent = getInitials(fullName);
+
+    // Settings fields
+    document.getElementById('fieldFirstName').value = user.first_name || '';
+    document.getElementById('fieldLastName').value = user.last_name || '';
+    document.getElementById('fieldEmail').value = user.email || '';
+
+    // Load data
+    loadFeaturedProviders();
+    loadMyReviews();
+  }
+
+  async function loadFeaturedProviders() {
+    const grid = document.getElementById('featuredGrid');
+    try {
+      const res = await Providers.getAll();
+      const providers = Array.isArray(res) ? res : (res.providers || []);
+      if (!providers.length) {
+        grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No providers yet.</p>';
+        document.getElementById('statSearches').textContent = '0';
+        document.getElementById('statContacted').textContent = '0';
+        document.getElementById('statSaved').textContent = '0';
+        return;
+      }
+      grid.innerHTML = providers.slice(0, 3).map(p => `
+        <div class="provider-card" onclick="window.location='provider-profile.html?id=${p.id}'" style="cursor:pointer;">
+          <div class="card-image">
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--cream),var(--border))">🛠️</div>
+            <span class="card-category">${p.category || 'Service'}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-provider">
+              <div class="card-avatar">${getInitials(p.business_name)}</div>
+              <div class="card-info">
+                <h3>${p.business_name}</h3>
+                <span>${p.owner_name || ''}</span>
+              </div>
+            </div>
+            <div class="card-rating">
+              <span class="stars" style="color:#E8A838;">${renderStarsStr(p.avg_rating || 0)}</span>
+              <span class="rating-count">${p.avg_rating ? parseFloat(p.avg_rating).toFixed(1) : 'New'} (${p.review_count || 0})</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-area">📍 ${p.area || 'FUTO'}</span>
+              <span class="btn btn-primary" style="font-size:0.75rem;padding:0.35rem 0.9rem;">View</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('statSearches').textContent = providers.length;
+      document.getElementById('statContacted').textContent = '0';
+      document.getElementById('statSaved').textContent = '0';
+    } catch (e) {
+      grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Could not load providers.</p>';
+    }
+  }
+
+  async function loadMyReviews() {
+    const list = document.getElementById('myReviewsList');
+    list.innerHTML = `
+      <div style="text-align:center;padding:2rem 0;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">⭐</div>
+        <p style="font-size:0.9rem;color:var(--earth);font-weight:600;margin-bottom:0.25rem;">No reviews yet</p>
+        <p style="font-size:0.82rem;color:var(--mid-brown);">When you review a provider, it will appear here.</p>
+        <a href="search.html" class="btn btn-primary" style="display:inline-flex;margin-top:1rem;">Find Providers</a>
+      </div>
+    `;
+    document.getElementById('statReviews').textContent = '0';
+  }
+
+  // ── SAVE SETTINGS ──
+  function saveSettings() {
+    const firstName = document.getElementById('fieldFirstName').value.trim();
+    const lastName = document.getElementById('fieldLastName').value.trim();
+    const email = document.getElementById('fieldEmail').value.trim();
+    if (!firstName || !email) { showToast('Please fill in your name and email'); return; }
+    const updated = { ...user, first_name: firstName, last_name: lastName, email };
+    localStorage.setItem('user', JSON.stringify(updated));
+    const fullName = `${firstName} ${lastName}`.trim();
+    document.getElementById('sidebarName').textContent = fullName;
+    document.getElementById('sidebarInitials').textContent = getInitials(fullName);
+    showToast('✅ Profile updated!');
+  }
+
+  // ── SEARCH ENTER KEY ──
   document.getElementById("dashSearch").addEventListener("keydown", e => {
     if (e.key === "Enter") goSearch(document.getElementById("dashSearch").value);
   });
 
-  // Render recently viewed
-  document.querySelector("#tab-overview .providers-grid").innerHTML =
-    [PROVIDERS[0], PROVIDERS[1], PROVIDERS[5]].map(renderProviderCard).join("");
+  // ── INIT ──
+  loadDashboard();
 </script>
 </body>
 </html>

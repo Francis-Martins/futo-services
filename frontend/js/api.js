@@ -1,5 +1,9 @@
 // ── BASE URL ──
-const API_URL = 'http://localhost:5000/api';
+// Automatically uses the live Render backend in production,
+// and localhost during local development.
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5000/api'
+  : 'https://futo-services.onrender.com/api';
 
 // ── HELPER: Get token from localStorage ──
 const getToken = () => localStorage.getItem('token');
@@ -31,11 +35,21 @@ const authFetch = async (endpoint, options = {}) => {
     ...(token && { Authorization: `Bearer ${token}` }),
     ...options.headers
   };
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers
-  });
-  return response.json();
+  try {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers
+    });
+    const data = await response.json();
+    // Attach HTTP status so callers can distinguish 4xx/5xx
+    if (!response.ok) {
+      return { error: data.message || data.error || 'Server error', status: response.status, ...data };
+    }
+    return data;
+  } catch (err) {
+    console.error(`[authFetch] ${endpoint}:`, err);
+    return { error: 'Network error — could not reach server. Please try again.' };
+  }
 };
 
 // ══════════════════════════════════
@@ -153,7 +167,7 @@ const Gallery = {
     }).then(res => res.json());
   },
 
-  delete: (image_id) => authFetch(`/gallery/${image_id}`, {
-    method: 'DELETE'
-  })
+ delete: (image_id) => authFetch(`/gallery/delete/${image_id}`, {
+  method: 'DELETE'
+})
 };

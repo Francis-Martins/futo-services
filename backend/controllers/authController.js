@@ -4,7 +4,11 @@ const jwt = require('jsonwebtoken');
 
 // ── REGISTER ──
 const register = async (req, res) => {
-  const { first_name, last_name, email, password, role } = req.body;
+  const {
+    first_name, last_name, email, password, role,
+    // Provider-specific fields
+    business_name, category, whatsapp, phone, area, description
+  } = req.body;
 
   try {
     // Check if email already exists
@@ -30,6 +34,23 @@ const register = async (req, res) => {
 
     const user = newUser.rows[0];
 
+    // If provider, also create providers record
+    let providerData = null;
+    if (role === 'provider') {
+      if (!business_name || !category) {
+        return res.status(400).json({ message: 'Business name and category are required for providers' });
+      }
+
+      const newProvider = await pool.query(
+        `INSERT INTO providers (user_id, business_name, category, whatsapp, phone, email, area, description)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING *`,
+        [user.id, business_name, category, whatsapp || null, phone || null, email, area || null, description || null]
+      );
+
+      providerData = newProvider.rows[0];
+    }
+
     // Generate JWT token
     const token = jwt.sign(
       { id: user.id, role: user.role },
@@ -37,10 +58,22 @@ const register = async (req, res) => {
       { expiresIn: '7d' }
     );
 
+    // Return user + provider data so frontend can store it all
     res.status(201).json({
       message: 'Account created successfully',
       token,
-      user
+      user: {
+        ...user,
+        ...(providerData && {
+          provider_id: providerData.id,
+          business_name: providerData.business_name,
+          category: providerData.category,
+          whatsapp: providerData.whatsapp,
+          phone: providerData.phone,
+          area: providerData.area,
+          description: providerData.description
+        })
+      }
     });
 
   } catch (error) {
@@ -67,9 +100,19 @@ const login = async (req, res) => {
 
     // Check password
     const isMatch = await bcrypt.compare(password, user.password);
-
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid email or password' });
+    }
+
+    // If provider, fetch their provider record too
+    let providerData = null;
+    if (user.role === 'provider') {
+      const providerResult = await pool.query(
+        'SELECT * FROM providers WHERE user_id = $1', [user.id]
+      );
+      if (providerResult.rows.length > 0) {
+        providerData = providerResult.rows[0];
+      }
     }
 
     // Generate JWT token
@@ -87,7 +130,18 @@ const login = async (req, res) => {
         first_name: user.first_name,
         last_name: user.last_name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        ...(providerData && {
+          provider_id: providerData.id,
+          business_name: providerData.business_name,
+          category: providerData.category,
+          whatsapp: providerData.whatsapp,
+          phone: providerData.phone,
+          area: providerData.area,
+          description: providerData.description,
+          avg_rating: providerData.avg_rating,
+          review_count: providerData.review_count
+        })
       }
     });
 

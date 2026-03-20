@@ -160,7 +160,7 @@ async function loadProfile() {
           <div class="contact-card">
             <h3>Contact ${p.first_name}</h3>
             <div class="contact-buttons">
-              <button class="contact-btn contact-btn-whatsapp" onclick="contactWhatsApp('${p.whatsapp}')">💬 Chat on WhatsApp</button>
+              <button class="contact-btn contact-btn-whatsapp"onclick="contactWhatsApp('${p.whatsapp}', '${p.id}')">💬 Chat on WhatsApp</button>
               <button class="contact-btn contact-btn-phone" onclick="contactPhone('${p.phone}')">📞 ${p.phone}</button>
               <button class="contact-btn contact-btn-email" onclick="contactEmail('${p.email}')">✉️ Send Email</button>
             </div>
@@ -194,7 +194,9 @@ async function loadProfile() {
   });
 }
 
-function contactWhatsApp(number) {
+function contactWhatsApp(number, providerId) {
+  // Track the WhatsApp contact
+  authFetch(`/providers/${providerId}/track-whatsapp`, { method: 'POST' });
   const msg = encodeURIComponent('Hi, I found you on FUTO Services and I\'d like to enquire about your services.');
   window.open(`https://wa.me/${number}?text=${msg}`, '_blank');
 }

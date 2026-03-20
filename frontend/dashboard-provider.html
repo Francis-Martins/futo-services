@@ -15,7 +15,7 @@
   </div>
   <div class="nav-cta">
     <a href="provider-profile.html?id=1" class="btn btn-outline" style="font-size:0.82rem;">View My Profile</a>
-    <a href="index.html" class="btn btn-primary">Log Out</a>
+    <a href="index.html" class="btn btn-primary" onclick="logout(); return false;">Log Out</a>
   </div>
 </nav>
 
@@ -24,9 +24,9 @@
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-profile">
-      <div class="sidebar-avatar">BS</div>
+      <div class="sidebar-avatar" id="sidebarInitials">…</div>
       <div>
-        <div class="sidebar-name">Bright Sparks</div>
+        <div class="sidebar-name" id="sidebarName">Loading…</div>
         <div class="sidebar-role">Provider Account</div>
       </div>
     </div>
@@ -53,29 +53,29 @@
     <!-- OVERVIEW TAB -->
     <div id="tab-overview">
       <div class="dashboard-header">
-        <h1>Good morning, Emeka 👋</h1>
+        <h1 id="greetingText">Good morning 👋</h1>
         <p>Here's how your profile is performing</p>
       </div>
 
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-icon">👁️</div>
-          <div class="stat-value">247</div>
+          <div class="stat-value" id="statViews">—</div>
           <div class="stat-label">Profile Views</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">💬</div>
-          <div class="stat-value">34</div>
+          <div class="stat-value" id="statContacts">—</div>
           <div class="stat-label">WhatsApp Contacts</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">⭐</div>
-          <div class="stat-value">4.8</div>
+          <div class="stat-value" id="statRating">—</div>
           <div class="stat-label">Average Rating</div>
         </div>
         <div class="stat-card">
           <div class="stat-icon">📝</div>
-          <div class="stat-value">34</div>
+          <div class="stat-value" id="statReviews">—</div>
           <div class="stat-label">Total Reviews</div>
         </div>
       </div>
@@ -116,21 +116,8 @@
               <h3>Recent Reviews</h3>
               <a href="#" onclick="showTab('reviews')" style="font-size:0.8rem;color:var(--clay);">View all</a>
             </div>
-            <div class="review-client-item">
-              <div class="review-avatar">AN</div>
-              <div>
-                <div style="font-weight:600;font-size:0.875rem;">Adaeze N.</div>
-                <div style="color:#E8A838;font-size:0.8rem;">★★★★★</div>
-                <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">Fixed my apartment wiring in under 2 hours. Very professional!</p>
-              </div>
-            </div>
-            <div class="review-client-item">
-              <div class="review-avatar">TB</div>
-              <div>
-                <div style="font-weight:600;font-size:0.875rem;">Tunde Bello</div>
-                <div style="color:#E8A838;font-size:0.8rem;">★★★★★</div>
-                <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">Reliable and affordable. Highly recommend for hostel repairs.</p>
-              </div>
+            <div id="recentReviewsList">
+              <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading reviews…</p>
             </div>
           </div>
         </div>
@@ -170,25 +157,26 @@
 
           <!-- Profile Photo -->
           <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);">
-            <div style="width:80px;height:80px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif;flex-shrink:0;">BS</div>
+            <div id="profilePhotoAvatar" style="width:80px;height:80px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif;flex-shrink:0;">…</div>
             <div>
-              <button class="btn btn-outline" onclick="showToast('Photo upload coming with backend!')">📷 Upload Photo</button>
+              <button class="btn btn-outline" onclick="triggerPhotoUpload()">📷 Upload Photo</button>
+              <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(this)"/>
               <p class="form-hint mt-1">Recommended: Square image, at least 200x200px</p>
             </div>
           </div>
 
           <div class="form-group">
             <label>Business Name</label>
-            <input type="text" value="Bright Sparks Electrical" />
+            <input type="text" id="fieldBusinessName" placeholder="Your business name" />
           </div>
           <div class="form-group">
             <label>Your Full Name</label>
-            <input type="text" value="Chukwuemeka Obi" />
+            <input type="text" id="fieldFullName" placeholder="Your full name" />
           </div>
           <div class="form-group">
             <label>Service Category</label>
-            <select>
-              <option selected>Home Services</option>
+            <select id="fieldCategory">
+              <option>Home Services</option>
               <option>Cleaning</option>
               <option>Digital Services</option>
               <option>Tutoring</option>
@@ -199,27 +187,27 @@
           </div>
           <div class="form-group">
             <label>Business Description</label>
-            <textarea>Professional electrical services for homes and offices. 5+ years experience on FUTO campus and Owerri.</textarea>
+            <textarea id="fieldDescription" rows="3" placeholder="Describe your services…"></textarea>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label>WhatsApp Number</label>
-              <input type="tel" value="+234 801 234 5678" />
+              <input type="tel" id="fieldWhatsapp" placeholder="+234 800 000 0000" />
             </div>
             <div class="form-group">
               <label>Phone Number</label>
-              <input type="tel" value="+234 801 234 5678" />
+              <input type="tel" id="fieldPhone" placeholder="+234 800 000 0000" />
             </div>
           </div>
           <div class="form-group">
             <label>Email Address</label>
-            <input type="email" value="brightsparkselec@gmail.com" />
+            <input type="email" id="fieldEmail" placeholder="your@email.com" />
           </div>
           <div class="form-group">
             <label>Service Area</label>
-            <input type="text" value="FUTO Campus & Owerri" />
+            <input type="text" id="fieldArea" placeholder="e.g. FUTO Campus & Owerri" />
           </div>
-          <button class="btn btn-primary btn-lg" onclick="showToast('Profile saved! (Demo mode)')">Save Changes</button>
+          <button class="btn btn-primary btn-lg" onclick="saveProfile()">Save Changes</button>
         </div>
       </div>
     </div>
@@ -239,45 +227,7 @@
           </div>
 
           <div class="service-manage-list" id="servicesList">
-            <div class="service-manage-item">
-              <div class="service-manage-left">
-                <span class="service-manage-icon">⚡</span>
-                <div>
-                  <div class="service-manage-name">Electrical Wiring</div>
-                  <div class="service-manage-desc">Full home and office electrical wiring</div>
-                </div>
-              </div>
-              <div class="service-actions">
-                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
-                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
-              </div>
-            </div>
-            <div class="service-manage-item">
-              <div class="service-manage-left">
-                <span class="service-manage-icon">🔧</span>
-                <div>
-                  <div class="service-manage-name">Fault Repair</div>
-                  <div class="service-manage-desc">Diagnose and fix electrical faults</div>
-                </div>
-              </div>
-              <div class="service-actions">
-                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
-                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
-              </div>
-            </div>
-            <div class="service-manage-item">
-              <div class="service-manage-left">
-                <span class="service-manage-icon">💡</span>
-                <div>
-                  <div class="service-manage-name">Installations</div>
-                  <div class="service-manage-desc">Ceiling fans, sockets, switches</div>
-                </div>
-              </div>
-              <div class="service-actions">
-                <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
-                <button class="btn-icon" onclick="removeService(this)">🗑️</button>
-              </div>
-            </div>
+            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading services…</p>
           </div>
         </div>
 
@@ -314,16 +264,12 @@
             <span style="font-size:0.8rem;color:var(--mid-brown);">Max 12 photos</span>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem;">
-            <div class="gallery-item" style="font-size:2rem;">⚡</div>
-            <div class="gallery-item" style="font-size:2rem;">🔧</div>
-            <div class="gallery-item" style="font-size:2rem;">💡</div>
-            <div class="gallery-item" style="font-size:2rem;">🔌</div>
-            <div class="gallery-item" style="font-size:2rem;">🛠️</div>
-            <div class="gallery-item" style="font-size:2rem;">⚡</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem;" id="galleryGrid">
+            <p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">Loading gallery…</p>
           </div>
 
-          <div class="upload-zone" onclick="showToast('File upload ready when backend is connected!')">
+          <div class="upload-zone" onclick="triggerGalleryUpload()">
+            <input type="file" id="galleryFileInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)"/>
             <div style="font-size:2rem;margin-bottom:0.5rem;">📷</div>
             <p><strong>Click to upload photos</strong><br/>JPG, PNG up to 5MB each</p>
           </div>
@@ -341,53 +287,15 @@
       <div style="max-width:700px;">
         <div class="dash-card">
           <div class="rating-summary" style="margin-bottom:1.5rem;">
-            <div class="rating-big">4.8</div>
+            <div class="rating-big" id="reviewsRatingBig">—</div>
             <div>
-              <div class="rating-stars-big">★★★★★</div>
-              <div class="rating-total">34 reviews total</div>
+              <div class="rating-stars-big" id="reviewsStarsBig">★★★★★</div>
+              <div class="rating-total" id="reviewsTotalLabel">Loading…</div>
             </div>
           </div>
 
-          <div class="reviews-list">
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar">AN</div>
-                <div>
-                  <div class="review-name">Adaeze N.</div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
-                    <span class="review-date">2 days ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">Fixed my apartment wiring in under 2 hours. Very professional!</p>
-            </div>
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar">TB</div>
-                <div>
-                  <div class="review-name">Tunde Bello</div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★★</span>
-                    <span class="review-date">1 week ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">Reliable and affordable. Highly recommend for hostel repairs.</p>
-            </div>
-            <div class="review-item">
-              <div class="review-header">
-                <div class="review-avatar">GO</div>
-                <div>
-                  <div class="review-name">Grace O.</div>
-                  <div style="display:flex;align-items:center;gap:0.5rem;">
-                    <span style="color:#E8A838;font-size:0.8rem;">★★★★☆</span>
-                    <span class="review-date">2 weeks ago</span>
-                  </div>
-                </div>
-              </div>
-              <p class="review-text">Good work but arrived a bit late. Overall satisfied.</p>
-            </div>
+          <div class="reviews-list" id="allReviewsList">
+            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading reviews…</p>
           </div>
         </div>
       </div>
@@ -430,14 +338,15 @@
 
 <div id="toast" class="toast"></div>
 
+<script src="js/api.js"></script>
 <script src="js/main.js"></script>
 <script>
-  // Redirect to login if not authenticated
+  // ── AUTH GUARD ──
   const user = getUser();
   if (!user) window.location.href = 'auth.html';
 
+  // ── TAB SYSTEM ──
   const tabs = ["overview", "profile", "services", "gallery", "reviews", "settings"];
-
   function showTab(name) {
     tabs.forEach(t => {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
@@ -448,41 +357,329 @@
     if (links[tabIndex]) links[tabIndex].classList.add("active");
   }
 
+  // ── HELPERS ──
+  function getInitials(name) {
+    if (!name) return '?';
+    return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+  function timeAgo(dateStr) {
+    if (!dateStr) return '';
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const days = Math.floor(diff / 86400000);
+    if (days === 0) return 'Today';
+    if (days === 1) return '1 day ago';
+    if (days < 7) return `${days} days ago`;
+    if (days < 14) return '1 week ago';
+    return `${Math.floor(days / 7)} weeks ago`;
+  }
+  function renderStarsStr(rating) {
+    const full = Math.round(rating || 0);
+    return '★'.repeat(full) + '☆'.repeat(5 - full);
+  }
+
+  // ── LOAD DASHBOARD DATA ──
+  let providerProfile = null;
+
+  async function loadDashboard() {
+    // Greeting
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const firstName = user.first_name || user.name || user.full_name || 'there';    document.getElementById('greetingText').textContent = `${greeting}, ${firstName} 👋`;
+
+    // Sidebar
+    document.getElementById('sidebarName').textContent = user.business_name || user.name || 'My Business';
+    document.getElementById('sidebarInitials').textContent = getInitials(user.business_name || user.name);
+    document.getElementById('profilePhotoAvatar').textContent = getInitials(user.business_name || user.name);
+
+    // Load provider profile from API
+    try {
+      const res = await Providers.getMyProfile();
+      if (res && !res.error) {
+        providerProfile = res;
+        populateProfile(res);
+        populateStats(res);
+      } else {
+        // Fallback: use user object from localStorage
+        populateProfile(user);
+        populateStats(user);
+      }
+    } catch (e) {
+      populateProfile(user);
+      populateStats(user);
+    }
+
+    // Load services
+    if (user.provider_id || (providerProfile && providerProfile.id)) {
+      const pid = user.provider_id || providerProfile.id;
+      loadServices(pid);
+      loadReviews(pid);
+      loadGallery(pid);
+    } else {
+      document.getElementById('servicesList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No services yet. Add your first service above!</p>';
+      document.getElementById('recentReviewsList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
+      document.getElementById('allReviewsList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
+      document.getElementById('galleryGrid').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">No photos yet.</p>';
+    }
+  }
+
+  function populateProfile(p) {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    set('fieldBusinessName', p.business_name || p.name);
+    set('fieldFullName', p.owner_name || p.full_name || p.name);
+    set('fieldDescription', p.description);
+    set('fieldWhatsapp', p.whatsapp);
+    set('fieldPhone', p.phone);
+    set('fieldEmail', p.email || user.email);
+    set('fieldArea', p.area || p.service_area);
+
+    // Set category dropdown
+    const cat = document.getElementById('fieldCategory');
+    if (cat && p.category) {
+      for (let opt of cat.options) {
+        if (opt.value === p.category || opt.text === p.category) { opt.selected = true; break; }
+      }
+    }
+
+    // Profile photo
+    const avatar = document.getElementById('profilePhotoAvatar');
+    if (p.profile_photo) {
+      avatar.style.backgroundImage = `url(${p.profile_photo})`;
+      avatar.style.backgroundSize = 'cover';
+      avatar.textContent = '';
+    } else {
+      avatar.textContent = getInitials(p.business_name || p.name);
+    }
+
+    // View My Profile link
+    if (p.id) {
+      document.querySelectorAll('a[href^="provider-profile.html"]').forEach(a => {
+        a.href = `provider-profile.html?id=${p.id}`;
+      });
+    }
+  }
+
+  function populateStats(p) {
+    document.getElementById('statViews').textContent = p.profile_views ?? '—';
+    document.getElementById('statContacts').textContent = p.whatsapp_contacts ?? '—';
+    document.getElementById('statRating').textContent = p.average_rating ? parseFloat(p.average_rating).toFixed(1) : '—';
+    document.getElementById('statReviews').textContent = p.review_count ?? '—';
+
+    // Reviews tab summary
+    if (p.average_rating) {
+      document.getElementById('reviewsRatingBig').textContent = parseFloat(p.average_rating).toFixed(1);
+      document.getElementById('reviewsStarsBig').textContent = renderStarsStr(Math.round(p.average_rating));
+    }
+    document.getElementById('reviewsTotalLabel').textContent = p.review_count ? `${p.review_count} reviews total` : '0 reviews';
+  }
+
+  async function loadServices(pid) {
+    const res = await Services.getByProvider(pid);
+    const list = document.getElementById('servicesList');
+    const services = Array.isArray(res) ? res : (res.services || []);
+    if (!services.length) {
+      list.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No services yet. Add your first one!</p>';
+      return;
+    }
+    list.innerHTML = services.map(s => `
+      <div class="service-manage-item" data-id="${s.id}">
+        <div class="service-manage-left">
+          <span class="service-manage-icon">🛠️</span>
+          <div>
+            <div class="service-manage-name">${s.name}</div>
+            <div class="service-manage-desc">${s.description || 'No description'}</div>
+          </div>
+        </div>
+        <div class="service-actions">
+          <button class="btn-icon" onclick="deleteService(${s.id}, this)">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function loadReviews(pid) {
+    const res = await Reviews.getByProvider(pid);
+    const reviews = Array.isArray(res) ? res : (res.reviews || []);
+
+    // Recent reviews on overview tab
+    const recentEl = document.getElementById('recentReviewsList');
+    // All reviews on reviews tab
+    const allEl = document.getElementById('allReviewsList');
+
+    if (!reviews.length) {
+      const empty = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
+      recentEl.innerHTML = empty;
+      allEl.innerHTML = empty;
+      return;
+    }
+
+    const reviewHTML = (r) => `
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar">${getInitials(r.reviewer_name || r.name || 'A')}</div>
+          <div>
+            <div class="review-name">${r.reviewer_name || r.name || 'Anonymous'}</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="color:#E8A838;font-size:0.8rem;">${renderStarsStr(r.rating)}</span>
+              <span class="review-date">${timeAgo(r.created_at)}</span>
+            </div>
+          </div>
+        </div>
+        <p class="review-text">${r.comment || r.text || ''}</p>
+      </div>
+    `;
+
+    recentEl.innerHTML = reviews.slice(0, 2).map(r => `
+      <div class="review-client-item">
+        <div class="review-avatar">${getInitials(r.reviewer_name || r.name || 'A')}</div>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">${r.reviewer_name || r.name || 'Anonymous'}</div>
+          <div style="color:#E8A838;font-size:0.8rem;">${renderStarsStr(r.rating)}</div>
+          <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">${r.comment || r.text || ''}</p>
+        </div>
+      </div>
+    `).join('');
+
+    allEl.innerHTML = reviews.map(reviewHTML).join('');
+
+    // Update stats from reviews
+    if (reviews.length) {
+      const avg = (reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1);
+      document.getElementById('statRating').textContent = avg;
+      document.getElementById('statReviews').textContent = reviews.length;
+      document.getElementById('reviewsRatingBig').textContent = avg;
+      document.getElementById('reviewsStarsBig').textContent = renderStarsStr(Math.round(avg));
+      document.getElementById('reviewsTotalLabel').textContent = `${reviews.length} reviews total`;
+    }
+  }
+
+  async function loadGallery(pid) {
+    const res = await Gallery.getByProvider(pid);
+    const photos = Array.isArray(res) ? res : (res.photos || res.gallery || []);
+    const grid = document.getElementById('galleryGrid');
+    if (!photos.length) {
+      grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">No photos yet. Upload some to attract more clients!</p>';
+      return;
+    }
+    grid.innerHTML = photos.map(p => `
+  <div id="gallery-item-${p.id}" style="position:relative;aspect-ratio:1;border-radius:var(--radius);overflow:hidden;background:var(--cream);border:1px solid var(--border);">
+    <img src="${p.url || p.image_url}" alt="Gallery" style="width:100%;height:100%;object-fit:cover;"/>
+    <button onclick="deleteGalleryPhoto(${p.id})" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:white;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;z-index:10;">✕</button>
+  </div>
+`).join('');
+  }
+
+  // ── SAVE PROFILE ──
+  async function saveProfile() {
+    const data = {
+      business_name: document.getElementById('fieldBusinessName').value,
+      owner_name: document.getElementById('fieldFullName').value,
+      category: document.getElementById('fieldCategory').value,
+      description: document.getElementById('fieldDescription').value,
+      whatsapp: document.getElementById('fieldWhatsapp').value,
+      phone: document.getElementById('fieldPhone').value,
+      area: document.getElementById('fieldArea').value
+    };
+    const res = await Providers.update(data);
+    if (res && !res.error) {
+      showToast('✅ Profile saved successfully!');
+      // Update localStorage user
+      const updated = { ...user, ...data };
+      localStorage.setItem('user', JSON.stringify(updated));
+      document.getElementById('sidebarName').textContent = data.business_name || data.owner_name;
+      document.getElementById('sidebarInitials').textContent = getInitials(data.business_name || data.owner_name);
+    } else {
+      showToast('❌ ' + (res.error || 'Could not save profile. Try again.'));
+    }
+  }
+
+  // ── ADD SERVICE ──
   function toggleAddService() {
     document.getElementById("addServiceForm").classList.toggle("hidden");
   }
 
-  function addService() {
+  async function addService() {
     const name = document.getElementById("newServiceName").value.trim();
     const desc = document.getElementById("newServiceDesc").value.trim();
     if (!name) { showToast("Please enter a service name"); return; }
-    const list = document.getElementById("servicesList");
-    const item = document.createElement("div");
-    item.className = "service-manage-item";
-    item.innerHTML = `
-      <div class="service-manage-left">
-        <span class="service-manage-icon">🛠️</span>
-        <div>
-          <div class="service-manage-name">${name}</div>
-          <div class="service-manage-desc">${desc || "No description"}</div>
-        </div>
-      </div>
-      <div class="service-actions">
-        <button class="btn-icon" onclick="showToast('Edit service (Demo mode)')">✏️</button>
-        <button class="btn-icon" onclick="removeService(this)">🗑️</button>
-      </div>
-    `;
-    list.appendChild(item);
-    document.getElementById("newServiceName").value = "";
-    document.getElementById("newServiceDesc").value = "";
-    toggleAddService();
-    showToast("Service added!");
+    const res = await Services.add({ name, description: desc });
+    if (res && !res.error) {
+      showToast("✅ Service added!");
+      document.getElementById("newServiceName").value = "";
+      document.getElementById("newServiceDesc").value = "";
+      toggleAddService();
+      const pid = user.provider_id || (providerProfile && providerProfile.id);
+      if (pid) loadServices(pid);
+    } else {
+      showToast('❌ ' + (res.error || 'Could not add service.'));
+    }
   }
 
-  function removeService(btn) {
-    btn.closest(".service-manage-item").remove();
-    showToast("Service removed");
+ async function deleteGalleryPhoto(id) {
+  const res = await Gallery.delete(id);
+  if (res && !res.error) {
+    const el = document.getElementById(`gallery-item-${id}`);
+    if (el) el.remove();
+    showToast('Photo deleted');
+  } else {
+    showToast('❌ Could not delete photo.');
   }
+}
+
+  // ── GALLERY UPLOAD ──
+  function triggerGalleryUpload() {
+    document.getElementById('galleryFileInput').click();
+  }
+  async function uploadGalleryPhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    showToast('Uploading…');
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await Gallery.upload(formData);
+    if (res && !res.error) {
+      showToast('✅ Photo uploaded!');
+      const pid = user.provider_id || (providerProfile && providerProfile.id);
+      if (pid) loadGallery(pid);
+    } else {
+      showToast('❌ ' + (res.error || 'Upload failed.'));
+    }
+  }
+
+async function deleteGalleryPhoto(id) {
+  const res = await Gallery.delete(id);
+  if (res && !res.error) {
+    const el = document.getElementById(`gallery-item-${id}`);
+    if (el) el.remove();
+    showToast('Photo deleted');
+  } else {
+    showToast('❌ Could not delete photo.');
+  }
+}
+
+  // ── PROFILE PHOTO UPLOAD ──
+  function triggerPhotoUpload() {
+    document.getElementById('photoFileInput').click();
+  }
+  async function uploadProfilePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    showToast('Uploading…');
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await Gallery.uploadProfilePhoto(formData);
+    if (res && !res.error) {
+      showToast('✅ Profile photo updated!');
+      const avatar = document.getElementById('profilePhotoAvatar');
+      avatar.style.backgroundImage = `url(${res.url || res.photo_url})`;
+      avatar.style.backgroundSize = 'cover';
+      avatar.textContent = '';
+    } else {
+      showToast('❌ ' + (res.error || 'Upload failed.'));
+    }
+  }
+
+  // ── INIT ──
+  loadDashboard();
 </script>
 </body>
 </html>
