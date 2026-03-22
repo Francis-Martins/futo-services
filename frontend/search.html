@@ -4,187 +4,415 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Search — FUTO Services</title>
-  <link rel="stylesheet" href="css/style.css"/>
   <script src="js/api.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --slate-dark: #1E293B;
+      --slate-mid: #334155;
+      --slate-light: #64748B;
+      --blue-accent: #5D8AA8;
+      --blue-dark: #3E6E8E;
+      --blue-light: #A8BFCC;
+      --gold: #C8A87A;
+      --bg: #F0F4F7;
+      --surface: #F8FAFB;
+      --border: #E2EAF0;
+      --text: #1E293B;
+      --muted: #94A3B8;
+      --radius: 6px;
+      --radius-lg: 10px;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAVBAR ── */
+    .topnav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 8px rgba(15,23,42,0.06);
+    }
+    .logo { display: flex; align-items: baseline; gap: 2px; }
+    .logo-futo { font-size: 16px; font-weight: 800; color: var(--slate-dark); letter-spacing: -0.5px; }
+    .logo-dot { color: var(--blue-accent); }
+    .logo-svc { font-size: 13px; color: var(--muted); margin-left: 2px; }
+    .nav-links { display: flex; gap: 22px; }
+    .nav-links a { font-size: 13px; color: var(--slate-mid); font-weight: 500; }
+    .nav-links a:hover { color: var(--blue-accent); }
+    .nav-r { display: flex; gap: 8px; }
+    .btn-ghost {
+      font-size: 12px; color: var(--slate-mid); background: transparent;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 6px 14px; cursor: pointer; font-family: inherit; transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .btn-nav {
+      font-size: 12px; color: #fff; background: var(--slate-dark);
+      border: none; border-radius: var(--radius);
+      padding: 6px 14px; cursor: pointer; font-weight: 600; font-family: inherit;
+    }
+    .btn-nav:hover { background: #28374d; }
+
+    /* ── MAIN LAYOUT ── */
+    .page { padding: 28px; max-width: 1160px; margin: 0 auto; }
+
+    /* ── SEARCH ROW ── */
+    .search-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .search-box {
+      flex: 1; display: flex; align-items: center;
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 0 16px; gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .search-box:focus-within { border-color: var(--blue-accent); box-shadow: 0 0 0 3px rgba(93,138,168,0.12); }
+    .search-box-icon { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; }
+    .search-box input {
+      flex: 1; border: none; outline: none;
+      font-size: 13px; color: var(--text); padding: 13px 0;
+      background: transparent; font-family: inherit;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-btn {
+      background: var(--blue-accent); color: #fff; border: none;
+      border-radius: var(--radius-lg); padding: 0 24px; height: 46px;
+      font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: background 0.2s; white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--blue-dark); }
+
+    /* ── FILTERS ── */
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+    .filter-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-right: 2px; }
+    .pill {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 500;
+      padding: 6px 13px; border-radius: 20px; cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--slate-mid);
+      font-family: inherit; transition: all 0.2s;
+    }
+    .pill:hover:not(.active) { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .pill.active { background: var(--slate-dark); border-color: var(--slate-dark); color: #fff; }
+    .pdot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .pdot-blue { background: var(--blue-accent); }
+    .pdot-gold { background: var(--gold); }
+    .pill.active .pdot { background: rgba(255,255,255,0.6); }
+
+    /* ── RESULTS META ── */
+    .results-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .results-count { font-size: 12px; color: var(--slate-light); }
+    .results-count strong { color: var(--text); font-weight: 700; }
+    .sort-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .sort-select {
+      font-size: 11px; color: var(--slate-mid);
+      border: 1px solid var(--border); border-radius: 5px;
+      padding: 5px 8px; background: #fff; cursor: pointer; outline: none; font-family: inherit;
+    }
+
+    /* ── PROVIDER CARDS ── */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .pcard {
+      background: #fff; border-radius: var(--radius-lg);
+      border: 1px solid var(--border); overflow: hidden;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .pcard:hover { border-color: var(--blue-light); box-shadow: 0 8px 24px rgba(15,23,42,0.08); transform: translateY(-2px); }
+    .pthumb {
+      height: 80px; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .pbadge {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--slate-dark); color: var(--blue-light);
+      font-size: 8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 3px 7px; border-radius: 4px;
+    }
+    .pav {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #fff;
+    }
+    .pbody { padding: 12px; }
+    .pname { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .powner { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .pstars { display: flex; align-items: center; gap: 2px; margin-bottom: 7px; }
+    .star { width: 9px; height: 9px; border-radius: 2px; background: var(--border); }
+    .star.f { background: var(--gold); }
+    .prating { font-size: 10px; color: var(--muted); margin-left: 3px; }
+    .ptags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ptag { font-size: 10px; color: var(--slate-mid); background: var(--bg); border-radius: 4px; padding: 2px 7px; }
+    .pfoot { display: flex; align-items: center; justify-content: space-between; }
+    .ploc { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+    .locdot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .bview {
+      font-size: 11px; font-weight: 600; color: var(--blue-accent);
+      background: #EAF3FB; border: none; border-radius: 5px;
+      padding: 5px 11px; cursor: pointer; font-family: inherit;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-box {
+      background: #fff; border: 1px dashed #CBD5E1;
+      border-radius: var(--radius-lg); padding: 40px;
+      text-align: center; margin-bottom: 24px;
+    }
+    .empty-ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .empty-ring-dot { width: 12px; height: 12px; border-radius: 50%; background: #CBD5E1; }
+    .empty-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .empty-s { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+    .empty-suggestions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .esugg {
+      font-size: 11px; color: var(--blue-accent);
+      background: #EAF3FB; border: 1px solid #C6D2DE;
+      border-radius: 20px; padding: 4px 12px; cursor: pointer; font-family: inherit;
+    }
+    .esugg:hover { background: var(--blue-accent); color: #fff; }
+
+    .hidden { display: none !important; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--slate-dark); padding: 18px 28px;
+      font-size: 11px; color: #475569; text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 16px; }
+      .topnav { padding: 0 16px; }
+      .nav-links { display: none; }
+    }
+  </style>
 </head>
 <body>
 
-<nav class="navbar">
-  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
+<!-- NAVBAR -->
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-futo">FUTO<span class="logo-dot">.</span></span>
+    <span class="logo-svc">Services</span>
+  </a>
   <div class="nav-links">
     <a href="search.html">Browse Services</a>
     <a href="#">How It Works</a>
   </div>
-  <div class="nav-cta">
-    <a href="auth.html" class="btn btn-outline">Log In</a>
-    <a href="auth.html?mode=register" class="btn btn-primary">Join Free</a>
+  <div class="nav-r">
+    <a href="auth.html"><button class="btn-ghost">Log In</button></a>
+    <a href="auth.html?mode=register"><button class="btn-nav">Join Free</button></a>
   </div>
 </nav>
 
-<section class="section" style="padding-top:2.5rem;">
-  <div class="container">
+<div class="page">
 
-    <!-- Search Bar -->
-    <div class="search-bar-row">
-      <div class="search-input-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search services, providers, or keywords..." />
-      </div>
-      <button class="btn btn-primary" onclick="runSearch()" style="padding:0 1.75rem;">Search</button>
+  <!-- Search Row -->
+  <div class="search-row">
+    <div class="search-box">
+      <div class="search-box-icon"></div>
+      <input type="text" id="searchInput" placeholder="Search services, providers, or keywords..." />
     </div>
-
-    <!-- Category Filters -->
-    <div class="filter-row">
-      <span class="filter-label">Filter:</span>
-      <div id="filterChips"></div>
-    </div>
-
-    <!-- Results Info -->
-    <div class="results-info" id="resultsInfo"></div>
-
-    <!-- Results Grid -->
-    <div class="providers-grid" id="resultsGrid"></div>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden" style="text-align:center;padding:4rem 2rem;">
-      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
-      <h3 style="color:var(--earth);margin-bottom:0.5rem;">No providers found</h3>
-      <p style="color:var(--mid-brown);">Try different keywords or browse all categories</p>
-      <button class="btn btn-outline mt-3" onclick="clearSearch()">Clear Search</button>
-    </div>
-
+    <button class="search-btn" onclick="runSearch()">Search</button>
   </div>
-</section>
 
-<footer style="background:var(--charcoal);color:rgba(255,255,255,0.6);text-align:center;padding:1.5rem;font-size:0.82rem;">
-  © 2024 FUTO Services. Built for the FUTO community.
-</footer>
+  <!-- Category Filters -->
+  <div class="filters">
+    <span class="filter-label">Filter:</span>
+    <div id="filterChips" style="display:flex;gap:7px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- Results Meta -->
+  <div class="results-meta">
+    <div class="results-count" id="resultsInfo"></div>
+    <div class="sort-row">
+      Sort by:
+      <select class="sort-select" id="sortSelect" onchange="updateSearch()">
+        <option value="rating">Top rated</option>
+        <option value="newest">Newest</option>
+        <option value="reviews">Most reviewed</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  <div class="cards-grid" id="resultsGrid"></div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="empty-box hidden">
+    <div class="empty-ring"><div class="empty-ring-dot"></div></div>
+    <div class="empty-h">No providers found</div>
+    <div class="empty-s">Try different keywords or browse all categories below.</div>
+    <div class="empty-suggestions">
+      <button class="esugg" onclick="goSearch('cleaning')">Cleaning</button>
+      <button class="esugg" onclick="goSearch('tutoring')">Tutoring</button>
+      <button class="esugg" onclick="goSearch('food')">Food &amp; catering</button>
+      <button class="esugg" onclick="clearSearch()">Browse all →</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>© 2025 FUTO Services. Built for the FUTO community.</footer>
 
 <script src="js/main.js"></script>
-<script >
+<script>
   let activeCategory = 'All';
-let searchQuery = '';
+  let searchQuery = '';
 
-const urlQ   = getParam('q')   || '';
-const urlCat = getParam('cat') || 'All';
+  const urlQ   = getParam('q')   || '';
+  const urlCat = getParam('cat') || 'All';
 
-searchQuery    = urlQ;
-activeCategory = urlCat;
+  searchQuery    = urlQ;
+  activeCategory = urlCat;
+  document.getElementById('searchInput').value = urlQ;
 
-document.getElementById('searchInput').value = urlQ;
-
-// Render filter chips
-const filterChips = document.getElementById('filterChips');
-filterChips.style.cssText = 'display:flex;gap:0.5rem;flex-wrap:wrap;';
-
-CATEGORIES.forEach(c => {
-  const chip = document.createElement('div');
-  chip.className = 'cat-chip' + (c.name === activeCategory ? ' active' : '');
-  chip.style.cssText = 'padding:0.45rem 1rem;font-size:0.82rem;';
-  chip.innerHTML = `<span>${c.icon}</span>${c.name}`;
-  chip.onclick = () => {
-    activeCategory = c.name;
-    document.querySelectorAll('.cat-chip').forEach(ch => ch.classList.remove('active'));
-    chip.classList.add('active');
-    updateSearch();
+  // ── CATEGORY DOT COLOR ──
+  const dotColors = {
+    'All': 'pdot',
+    'Home Services': 'pdot pdot-blue',
+    'Cleaning': 'pdot pdot-blue',
+    'Digital Services': 'pdot pdot-blue',
+    'Tutoring': 'pdot pdot-gold',
+    'Food & Catering': 'pdot pdot-gold',
+    'Health & Wellness': 'pdot pdot-blue',
+    'Beauty & Fashion': 'pdot pdot-gold',
+    'Other': 'pdot pdot-blue',
   };
-  filterChips.appendChild(chip);
-});
 
-function renderRealProviderCard(p) {
-  const initials = (p.business_name || '?').slice(0, 2).toUpperCase();
-  const rating = parseFloat(p.avg_rating || 0).toFixed(1);
-  const stars = '★'.repeat(Math.round(p.avg_rating || 0)) + '☆'.repeat(5 - Math.round(p.avg_rating || 0));
-  const services = (p.services || []).slice(0, 3);
+  // ── RENDER FILTER CHIPS ──
+  const filterChips = document.getElementById('filterChips');
+  CATEGORIES.forEach(c => {
+    const pill = document.createElement('button');
+    pill.className = 'pill' + (c.name === activeCategory ? ' active' : '');
+    const dotClass = dotColors[c.name] || 'pdot pdot-blue';
+    pill.innerHTML = `<div class="${dotClass}"></div>${c.name}`;
+    pill.onclick = () => {
+      activeCategory = c.name;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      updateSearch();
+    };
+    filterChips.appendChild(pill);
+  });
 
-  return `
-    <div class="provider-card" onclick="window.location='provider-profile.html?id=${p.id}'">
-      <div class="card-image">
-        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--cream),var(--border))">
-          🛠️
+  // ── THUMB COLORS ──
+  const thumbColors = ['#EAF3FB', '#FEF3E2', '#EAE8E0', '#E8F5F0', '#F3EAF8'];
+  const avColors    = ['#5D8AA8', '#C8A87A', '#466D85', '#1D9E75', '#7A6AAB'];
+
+  function getInitials(name) {
+    if (!name) return '?';
+    return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  function renderCard(p, i) {
+    const initials = getInitials(p.business_name);
+    const rating   = parseFloat(p.avg_rating || 0);
+    const full     = Math.round(rating);
+    let starsHtml  = '';
+    for (let s = 0; s < 5; s++) starsHtml += `<div class="star${s < full ? ' f' : ''}"></div>`;
+    const services = (p.services || []).slice(0, 3);
+    const bg  = thumbColors[i % thumbColors.length];
+    const av  = avColors[i % avColors.length];
+
+    return `
+      <div class="pcard" onclick="window.location='provider-profile.html?id=${p.id}'">
+        <div class="pthumb" style="background:${bg};">
+          <div class="pbadge">${p.category || 'Service'}</div>
+          <div class="pav" style="background:${av};">${initials}</div>
         </div>
-        <span class="card-category">${p.category || ''}</span>
-      </div>
-      <div class="card-body">
-        <div class="card-provider">
-          <div class="card-avatar">${initials}</div>
-          <div class="card-info">
-            <h3>${p.business_name}</h3>
-            <span>${p.first_name || ''} ${p.last_name || ''}</span>
+        <div class="pbody">
+          <div class="pname">${p.business_name}</div>
+          <div class="powner">${p.first_name || ''} ${p.last_name || ''}</div>
+          <div class="pstars">${starsHtml}<span class="prating">${rating.toFixed(1)} (${p.review_count || 0})</span></div>
+          <div class="ptags">
+            ${services.map(s => `<span class="ptag">${s.name}</span>`).join('')}
+            ${(p.services || []).length > 3 ? `<span class="ptag">+${p.services.length - 3}</span>` : ''}
+          </div>
+          <div class="pfoot">
+            <div class="ploc"><div class="locdot"></div>${p.area || 'FUTO'}</div>
+            <button class="bview">View</button>
           </div>
         </div>
-        <div class="card-rating">
-          <span class="stars" style="color:#E8A838;">${stars}</span>
-          <span class="rating-count">${rating} (${p.review_count || 0})</span>
-        </div>
-        <div class="card-services">
-          ${services.map(s => `<span class="service-tag">${s.name}</span>`).join('')}
-          ${(p.services || []).length > 3 ? `<span class="service-tag">+${p.services.length - 3}</span>` : ''}
-        </div>
-        <div class="card-footer">
-          <span class="card-area">📍 ${p.area || 'FUTO'}</span>
-          <span class="btn btn-primary" style="font-size:0.75rem;padding:0.35rem 0.9rem;">View</span>
-        </div>
       </div>
-    </div>
-  `;
-}
-
-async function updateSearch() {
-  const grid  = document.getElementById('resultsGrid');
-  const empty = document.getElementById('emptyState');
-  const info  = document.getElementById('resultsInfo');
-
-  grid.innerHTML = '<p style="color:var(--mid-brown);padding:1rem;">Searching...</p>';
-
-  const result = await Search.query(searchQuery, activeCategory);
-  const providers = result.providers || [];
-
-  if (providers.length === 0) {
-    grid.innerHTML = '';
-    grid.classList.add('hidden');
-    empty.classList.remove('hidden');
-    info.textContent = '';
-  } else {
-    grid.classList.remove('hidden');
-    empty.classList.add('hidden');
-    grid.innerHTML = providers.map(renderRealProviderCard).join('');
-
-    let infoText = `Showing <strong>${providers.length}</strong> provider${providers.length !== 1 ? 's' : ''}`;
-    if (searchQuery) infoText += ` for "<strong>${searchQuery}</strong>"`;
-    if (activeCategory !== 'All') infoText += ` in <strong>${activeCategory}</strong>`;
-    info.innerHTML = infoText;
+    `;
   }
-}
 
-function runSearch() {
-  searchQuery = document.getElementById('searchInput').value;
-  updateSearch();
-}
+  async function updateSearch() {
+    const grid  = document.getElementById('resultsGrid');
+    const empty = document.getElementById('emptyState');
+    const info  = document.getElementById('resultsInfo');
 
-function clearSearch() {
-  searchQuery    = '';
-  activeCategory = 'All';
-  document.getElementById('searchInput').value = '';
-  document.querySelectorAll('.cat-chip').forEach((ch, i) => {
-    if (i === 0) ch.classList.add('active');
-    else ch.classList.remove('active');
+    grid.innerHTML = '<p style="font-size:12px;color:var(--muted);padding:12px 0;grid-column:1/-1;">Searching…</p>';
+    empty.classList.add('hidden');
+
+    const result    = await Search.query(searchQuery, activeCategory);
+    let providers   = result.providers || [];
+
+    // Sort
+    const sort = document.getElementById('sortSelect').value;
+    if (sort === 'rating')  providers.sort((a,b) => (b.avg_rating||0) - (a.avg_rating||0));
+    if (sort === 'reviews') providers.sort((a,b) => (b.review_count||0) - (a.review_count||0));
+
+    if (!providers.length) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      info.innerHTML = '';
+    } else {
+      empty.classList.add('hidden');
+      grid.innerHTML = providers.map((p, i) => renderCard(p, i)).join('');
+
+      let txt = `Showing <strong>${providers.length}</strong> provider${providers.length !== 1 ? 's' : ''}`;
+      if (searchQuery)              txt += ` for "<strong>${searchQuery}</strong>"`;
+      if (activeCategory !== 'All') txt += ` in <strong>${activeCategory}</strong>`;
+      info.innerHTML = txt;
+    }
+  }
+
+  function runSearch() {
+    searchQuery = document.getElementById('searchInput').value.trim();
+    updateSearch();
+  }
+
+  function clearSearch() {
+    searchQuery    = '';
+    activeCategory = 'All';
+    document.getElementById('searchInput').value = '';
+    document.querySelectorAll('.pill').forEach((p, i) => {
+      if (i === 0) p.classList.add('active');
+      else p.classList.remove('active');
+    });
+    updateSearch();
+  }
+
+  function goSearch(q) {
+    searchQuery = q;
+    document.getElementById('searchInput').value = q;
+    activeCategory = 'All';
+    document.querySelectorAll('.pill').forEach((p, i) => {
+      if (i === 0) p.classList.add('active');
+      else p.classList.remove('active');
+    });
+    updateSearch();
+  }
+
+  document.getElementById('searchInput').addEventListener('input', () => {
+    searchQuery = document.getElementById('searchInput').value;
+    updateSearch();
   });
+
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runSearch();
+  });
+
   updateSearch();
-}
-
-document.getElementById('searchInput').addEventListener('input', () => {
-  searchQuery = document.getElementById('searchInput').value;
-  updateSearch();
-});
-
-document.getElementById('searchInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') runSearch();
-});
-
-updateSearch();
 </script>
-
-
 </body>
 </html>

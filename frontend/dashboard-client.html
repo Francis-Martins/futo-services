@@ -4,45 +4,288 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Client Dashboard — FUTO Services</title>
-  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --slate-dark: #1E293B;
+      --slate-mid: #334155;
+      --slate-light: #64748B;
+      --blue-accent: #5D8AA8;
+      --gold: #C8A87A;
+      --bg: #F0F4F7;
+      --surface: #F8FAFB;
+      --border: #E2EAF0;
+      --text: #1E293B;
+      --muted: #94A3B8;
+      --radius: 8px;
+      --radius-lg: 10px;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); min-height: 100vh; }
+
+    /* ── TOPNAV ── */
+    .topnav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { display: flex; align-items: baseline; gap: 2px; text-decoration: none; }
+    .logo-futo { font-size: 16px; font-weight: 800; color: var(--slate-dark); letter-spacing: -0.5px; }
+    .logo-dot { color: var(--blue-accent); }
+    .logo-svc { font-size: 13px; color: var(--muted); margin-left: 2px; }
+    .nav-browse { font-size: 13px; color: var(--slate-mid); font-weight: 500; text-decoration: none; cursor: pointer; }
+    .btn-logout {
+      font-size: 12px; color: #fff; background: var(--slate-dark);
+      border: none; border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 500; font-family: inherit;
+    }
+
+    /* ── LAYOUT ── */
+    .dashboard-layout { display: flex; min-height: calc(100vh - 52px); }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      background: var(--slate-dark);
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+    }
+
+    .profile-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: 16px;
+    }
+    .sidebar-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--blue-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #fff;
+      flex-shrink: 0;
+    }
+    .sidebar-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .sidebar-role { font-size: 11px; color: var(--slate-light); margin-top: 1px; }
+
+    .nav-section-label {
+      font-size: 9px; color: #475569;
+      text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+      padding: 0 16px; margin-bottom: 6px;
+    }
+
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px;
+      font-size: 12px; color: rgba(255,255,255,0.55);
+      cursor: pointer; transition: all 0.15s;
+      border-left: 2px solid transparent;
+    }
+    .sidebar-link:hover:not(.active) { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+    .sidebar-link.active { background: rgba(93,138,168,0.15); color: #fff; border-left-color: var(--blue-accent); }
+
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); flex-shrink: 0; }
+    .nav-dot-blue { background: var(--blue-accent); }
+    .nav-dot-gold { background: var(--gold); }
+
+    .sidebar-spacer { flex: 1; }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px; font-size: 12px; color: rgba(255,255,255,0.3);
+      cursor: pointer;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 14px; margin-top: 8px;
+    }
+
+    /* ── MAIN ── */
+    .dashboard-main { flex: 1; padding: 28px; overflow: auto; }
+
+    .dashboard-header { margin-bottom: 24px; }
+    .dashboard-header h1 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.4px; }
+    .dashboard-header p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border-radius: var(--radius-lg); padding: 16px; border: 1px solid var(--border); }
+    .stat-accent { width: 28px; height: 3px; border-radius: 2px; background: var(--blue-accent); margin-bottom: 10px; }
+    .stat-accent.gold { background: var(--gold); }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Cards */
+    .dash-card { background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; }
+    .dash-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .dash-card-header h3 { font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.08em; }
+    .dash-card-header a { font-size: 12px; color: var(--blue-accent); text-decoration: none; }
+
+    /* Search */
+    .search-row { display: flex; gap: 10px; margin-bottom: 12px; }
+    .search-input-wrap { flex: 1; position: relative; }
+    .search-input-wrap input {
+      width: 100%; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 14px; font-size: 13px; color: var(--text); outline: none;
+      background: var(--surface); font-family: inherit;
+    }
+    .search-input-wrap input:focus { border-color: var(--blue-accent); }
+    .search-input-wrap input::placeholder { color: #CBD5E1; }
+    .btn-search {
+      background: var(--blue-accent); color: #fff; border: none; border-radius: var(--radius);
+      padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; color: var(--slate-mid);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 5px 12px; cursor: pointer; background: var(--surface);
+      font-family: inherit; transition: all 0.15s;
+    }
+    .pill:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+
+    /* Provider grid */
+    .providers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .provider-card { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); cursor: pointer; transition: box-shadow 0.2s; }
+    .provider-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .provider-thumb {
+      height: 90px; background: #EAE8E0;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .provider-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: var(--slate-dark); color: #A8BFCC;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .thumb-initial {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--blue-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; color: #fff;
+    }
+    .provider-body { padding: 12px; }
+    .provider-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .provider-stars { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+    .star { width: 10px; height: 10px; background: var(--border); border-radius: 2px; }
+    .star.filled { background: var(--gold); }
+    .provider-rating { font-size: 11px; color: var(--muted); }
+    .provider-footer { display: flex; align-items: center; justify-content: space-between; }
+    .provider-loc { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .loc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); display: inline-block; }
+    .btn-view {
+      font-size: 11px; font-weight: 600; color: var(--blue-accent);
+      background: #EAF3FB; border: none; border-radius: 5px;
+      padding: 5px 12px; cursor: pointer; font-family: inherit;
+    }
+
+    /* Form fields */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 10.5px; font-weight: 600;
+      color: var(--slate-mid); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: var(--radius); font-size: 13px; color: var(--text);
+      background: white; outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--blue-accent); }
+
+    .btn-primary {
+      padding: 10px 20px; background: var(--slate-dark); color: #fff;
+      border: none; border-radius: var(--radius); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #28374d; }
+
+    /* Reviews */
+    .reviews-list { display: flex; flex-direction: column; gap: 12px; }
+    .review-item {
+      display: flex; gap: 12px; padding: 12px;
+      background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 2rem 0; }
+    .empty-state-icon { font-size: 2rem; margin-bottom: 8px; }
+    .empty-state h4 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .empty-state p { font-size: 12px; color: var(--muted); }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--slate-dark); color: white;
+      padding: 12px 24px; border-radius: 8px;
+      font-size: 13px; font-family: inherit;
+      opacity: 0; pointer-events: none;
+      transition: all 0.3s; z-index: 9999; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .providers-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 
-<nav class="navbar">
-  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
-  <div class="nav-links">
-    <a href="search.html">Browse Services</a>
-  </div>
-  <div class="nav-cta">
-    <a href="index.html" class="btn btn-primary" onclick="logout(); return false;">Log Out</a>
-  </div>
+<!-- TOPNAV -->
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-futo">FUTO<span class="logo-dot">.</span></span>
+    <span class="logo-svc">Services</span>
+  </a>
+  <a href="search.html" class="nav-browse">Browse Services</a>
+  <button class="btn-logout" onclick="logout(); window.location.href='index.html';">Log out</button>
 </nav>
 
 <div class="dashboard-layout">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-profile">
+    <div class="profile-block">
       <div class="sidebar-avatar" id="sidebarInitials">…</div>
       <div>
         <div class="sidebar-name" id="sidebarName">Loading…</div>
-        <div class="sidebar-role">Client Account</div>
+        <div class="sidebar-role">Client account</div>
       </div>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">My Account</div>
-      <div class="sidebar-link active" onclick="showTab('overview')"><span class="link-icon">🏠</span> Overview</div>
-      <div class="sidebar-link" onclick="showTab('reviews')"><span class="link-icon">⭐</span> My Reviews</div>
-      <div class="sidebar-link" onclick="showTab('saved')"><span class="link-icon">🔖</span> Saved Providers</div>
-      <div class="sidebar-link" onclick="showTab('settings')"><span class="link-icon">⚙️</span> Settings</div>
-    </div>
+    <div class="nav-section-label">My Account</div>
+    <div class="sidebar-link active" onclick="showTab('overview')"><div class="nav-dot nav-dot-blue"></div> Overview</div>
+    <div class="sidebar-link" onclick="showTab('reviews')"><div class="nav-dot nav-dot-gold"></div> My Reviews</div>
+    <div class="sidebar-link" onclick="showTab('saved')"><div class="nav-dot"></div> Saved Providers</div>
+    <div class="sidebar-link" onclick="showTab('settings')"><div class="nav-dot"></div> Settings</div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">Explore</div>
-      <div class="sidebar-link" onclick="window.location.href='search.html'"><span class="link-icon">🔍</span> Search Services</div>
-      <div class="sidebar-link" onclick="logout()"><span class="link-icon">🚪</span> Log Out</div>
+    <div style="margin-top:20px;margin-bottom:6px;">
+      <div class="nav-section-label">Explore</div>
     </div>
+    <div class="sidebar-link" onclick="window.location.href='search.html'"><div class="nav-dot nav-dot-blue"></div> Search Services</div>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-logout" onclick="logout(); window.location.href='index.html';"><div class="nav-dot"></div> Log out</div>
   </aside>
 
   <!-- MAIN -->
@@ -51,49 +294,50 @@
     <!-- OVERVIEW TAB -->
     <div id="tab-overview">
       <div class="dashboard-header">
-        <h1 id="greetingText">Welcome back 👋</h1>
+        <h1 id="greetingText">Welcome back</h1>
         <p>Find and manage your service providers</p>
       </div>
 
       <div class="stats-row">
         <div class="stat-card">
-          <div class="stat-icon">🔍</div>
+          <div class="stat-accent"></div>
           <div class="stat-value" id="statSearches">—</div>
           <div class="stat-label">Searches Made</div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">💬</div>
+          <div class="stat-accent"></div>
           <div class="stat-value" id="statContacted">—</div>
           <div class="stat-label">Providers Contacted</div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">⭐</div>
+          <div class="stat-accent gold"></div>
           <div class="stat-value" id="statReviews">—</div>
           <div class="stat-label">Reviews Left</div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">🔖</div>
+          <div class="stat-accent gold"></div>
           <div class="stat-value" id="statSaved">—</div>
           <div class="stat-label">Saved Providers</div>
         </div>
       </div>
 
       <!-- Quick Search -->
-      <div class="dash-card" style="margin-bottom:1.5rem;">
-        <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">Quick Search</h3>
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <div class="search-input-wrap" style="flex:1;min-width:200px;">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="dashSearch" placeholder="Search for a service..." />
-          </div>
-          <button class="btn btn-primary" onclick="goSearch(document.getElementById('dashSearch').value)">Search</button>
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3>Quick Search</h3>
         </div>
-        <div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap;">
-          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('cleaning')">🧹 Cleaning</button>
-          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('tutoring')">📚 Tutoring</button>
-          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('food')">🍲 Food</button>
-          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('design')">💻 Design</button>
-          <button class="cat-chip" style="padding:0.35rem 0.85rem;font-size:0.78rem;" onclick="goSearch('electrical')">⚡ Electrical</button>
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <input type="text" id="dashSearch" placeholder="e.g. logo design, plumbing, tutoring..." />
+          </div>
+          <button class="btn-search" onclick="goSearch(document.getElementById('dashSearch').value)">Search</button>
+        </div>
+        <div class="pills">
+          <button class="pill" onclick="goSearch('cleaning')">Cleaning</button>
+          <button class="pill" onclick="goSearch('tutoring')">Tutoring</button>
+          <button class="pill" onclick="goSearch('food')">Food</button>
+          <button class="pill" onclick="goSearch('design')">Design</button>
+          <button class="pill" onclick="goSearch('electrical')">Electrical</button>
         </div>
       </div>
 
@@ -101,10 +345,10 @@
       <div class="dash-card">
         <div class="dash-card-header">
           <h3>Featured Providers</h3>
-          <a href="search.html" style="font-size:0.8rem;color:var(--clay);">Browse all →</a>
+          <a href="search.html">Browse all →</a>
         </div>
-        <div class="providers-grid" id="featuredGrid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
-          <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading providers…</p>
+        <div class="providers-grid" id="featuredGrid">
+          <p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem 0;grid-column:1/-1;">Loading providers…</p>
         </div>
       </div>
     </div>
@@ -118,7 +362,7 @@
       <div style="max-width:700px;">
         <div class="dash-card">
           <div class="reviews-list" id="myReviewsList">
-            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading your reviews…</p>
+            <p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem 0;">Loading your reviews…</p>
           </div>
         </div>
       </div>
@@ -131,7 +375,7 @@
         <p>Your bookmarked service providers</p>
       </div>
       <div class="providers-grid" id="savedGrid">
-        <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No saved providers yet. Browse and save providers you like!</p>
+        <p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem 0;grid-column:1/-1;">No saved providers yet. Browse and save providers you like!</p>
       </div>
     </div>
 
@@ -142,8 +386,8 @@
         <p>Manage your profile</p>
       </div>
       <div style="max-width:500px;">
-        <div class="dash-card" style="margin-bottom:1rem;">
-          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Personal Details</h3>
+        <div class="dash-card" style="margin-bottom:16px;">
+          <div class="dash-card-header"><h3>Personal Details</h3></div>
           <div class="form-row">
             <div class="form-group">
               <label>First Name</label>
@@ -158,11 +402,11 @@
             <label>Email</label>
             <input type="email" id="fieldEmail" placeholder="your@email.com" />
           </div>
-          <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+          <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
         </div>
 
         <div class="dash-card">
-          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Change Password</h3>
+          <div class="dash-card-header"><h3>Change Password</h3></div>
           <div class="form-group">
             <label>Current Password</label>
             <input type="password" id="currentPassword" placeholder="••••••••" />
@@ -171,7 +415,7 @@
             <label>New Password</label>
             <input type="password" id="newPassword" placeholder="••••••••" />
           </div>
-          <button class="btn btn-primary" onclick="showToast('Password update coming soon!')">Update Password</button>
+          <button class="btn-primary" onclick="showToast('Password update coming soon!')">Update Password</button>
         </div>
       </div>
     </div>
@@ -193,8 +437,8 @@
   function showTab(name) {
     tabs.forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll(".sidebar-link").forEach(link => link.classList.remove("active"));
-    const links = document.querySelectorAll(".sidebar-link");
     const idx = tabs.indexOf(name);
+    const links = document.querySelectorAll(".sidebar-link");
     if (links[idx]) links[idx].classList.add("active");
   }
 
@@ -203,9 +447,12 @@
     if (!name) return '?';
     return name.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
   }
-  function renderStarsStr(rating) {
+  function renderStars(rating) {
     const full = Math.round(rating || 0);
-    return '★'.repeat(full) + '☆'.repeat(5 - full);
+    let html = '<div class="provider-stars">';
+    for (let i = 0; i < 5; i++) html += `<div class="star${i < full ? ' filled' : ''}"></div>`;
+    html += `<span class="provider-rating">${rating ? parseFloat(rating).toFixed(1) : 'New'} (0)</span></div>`;
+    return html;
   }
   function timeAgo(dateStr) {
     if (!dateStr) return '';
@@ -220,23 +467,19 @@
 
   // ── LOAD DASHBOARD ──
   async function loadDashboard() {
-    // Greeting
     const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Welcome back' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     const firstName = user.first_name || user.name?.split(' ')[0] || 'there';
-    document.getElementById('greetingText').textContent = `${greeting}, ${firstName} 👋`;
+    document.getElementById('greetingText').textContent = `${greeting}, ${firstName}`;
 
-    // Sidebar
     const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.name || 'My Account';
     document.getElementById('sidebarName').textContent = fullName;
     document.getElementById('sidebarInitials').textContent = getInitials(fullName);
 
-    // Settings fields
     document.getElementById('fieldFirstName').value = user.first_name || '';
     document.getElementById('fieldLastName').value = user.last_name || '';
     document.getElementById('fieldEmail').value = user.email || '';
 
-    // Load data
     loadFeaturedProviders();
     loadMyReviews();
   }
@@ -247,33 +490,25 @@
       const res = await Providers.getAll();
       const providers = Array.isArray(res) ? res : (res.providers || []);
       if (!providers.length) {
-        grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No providers yet.</p>';
+        grid.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem 0;grid-column:1/-1;">No providers yet.</p>';
         document.getElementById('statSearches').textContent = '0';
         document.getElementById('statContacted').textContent = '0';
         document.getElementById('statSaved').textContent = '0';
         return;
       }
-      grid.innerHTML = providers.slice(0, 3).map(p => `
-        <div class="provider-card" onclick="window.location='provider-profile.html?id=${p.id}'" style="cursor:pointer;">
-          <div class="card-image">
-            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--cream),var(--border))">🛠️</div>
-            <span class="card-category">${p.category || 'Service'}</span>
+      const thumbColors = ['#5D8AA8', '#C8A87A', '#466D85', '#7A9E6A', '#A87A7A'];
+      grid.innerHTML = providers.slice(0, 3).map((p, i) => `
+        <div class="provider-card" onclick="window.location='provider-profile.html?id=${p.id}'">
+          <div class="provider-thumb" style="background:#EAE8E0;">
+            <div class="provider-badge">${p.category || 'Service'}</div>
+            <div class="thumb-initial" style="background:${thumbColors[i % thumbColors.length]};">${getInitials(p.business_name)}</div>
           </div>
-          <div class="card-body">
-            <div class="card-provider">
-              <div class="card-avatar">${getInitials(p.business_name)}</div>
-              <div class="card-info">
-                <h3>${p.business_name}</h3>
-                <span>${p.owner_name || ''}</span>
-              </div>
-            </div>
-            <div class="card-rating">
-              <span class="stars" style="color:#E8A838;">${renderStarsStr(p.avg_rating || 0)}</span>
-              <span class="rating-count">${p.avg_rating ? parseFloat(p.avg_rating).toFixed(1) : 'New'} (${p.review_count || 0})</span>
-            </div>
-            <div class="card-footer">
-              <span class="card-area">📍 ${p.area || 'FUTO'}</span>
-              <span class="btn btn-primary" style="font-size:0.75rem;padding:0.35rem 0.9rem;">View</span>
+          <div class="provider-body">
+            <div class="provider-name">${p.business_name}</div>
+            ${renderStars(p.avg_rating)}
+            <div class="provider-footer">
+              <div class="provider-loc"><span class="loc-dot"></span>${p.area || 'FUTO'}</div>
+              <button class="btn-view">View</button>
             </div>
           </div>
         </div>
@@ -282,18 +517,18 @@
       document.getElementById('statContacted').textContent = '0';
       document.getElementById('statSaved').textContent = '0';
     } catch (e) {
-      grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Could not load providers.</p>';
+      grid.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem 0;grid-column:1/-1;">Could not load providers.</p>';
     }
   }
 
   async function loadMyReviews() {
     const list = document.getElementById('myReviewsList');
     list.innerHTML = `
-      <div style="text-align:center;padding:2rem 0;">
-        <div style="font-size:2rem;margin-bottom:0.5rem;">⭐</div>
-        <p style="font-size:0.9rem;color:var(--earth);font-weight:600;margin-bottom:0.25rem;">No reviews yet</p>
-        <p style="font-size:0.82rem;color:var(--mid-brown);">When you review a provider, it will appear here.</p>
-        <a href="search.html" class="btn btn-primary" style="display:inline-flex;margin-top:1rem;">Find Providers</a>
+      <div class="empty-state">
+        <div class="empty-state-icon">⭐</div>
+        <h4>No reviews yet</h4>
+        <p>When you review a provider, it will appear here.</p>
+        <a href="search.html" class="btn-primary" style="display:inline-flex;margin-top:1rem;text-decoration:none;">Find Providers</a>
       </div>
     `;
     document.getElementById('statReviews').textContent = '0';
@@ -302,21 +537,40 @@
   // ── SAVE SETTINGS ──
   function saveSettings() {
     const firstName = document.getElementById('fieldFirstName').value.trim();
-    const lastName = document.getElementById('fieldLastName').value.trim();
-    const email = document.getElementById('fieldEmail').value.trim();
+    const lastName  = document.getElementById('fieldLastName').value.trim();
+    const email     = document.getElementById('fieldEmail').value.trim();
     if (!firstName || !email) { showToast('Please fill in your name and email'); return; }
     const updated = { ...user, first_name: firstName, last_name: lastName, email };
     localStorage.setItem('user', JSON.stringify(updated));
     const fullName = `${firstName} ${lastName}`.trim();
     document.getElementById('sidebarName').textContent = fullName;
     document.getElementById('sidebarInitials').textContent = getInitials(fullName);
-    showToast('✅ Profile updated!');
+    showToast('Profile updated!');
   }
 
-  // ── SEARCH ENTER KEY ──
-  document.getElementById("dashSearch").addEventListener("keydown", e => {
-    if (e.key === "Enter") goSearch(document.getElementById("dashSearch").value);
+  // ── SEARCH ──
+  document.getElementById('dashSearch').addEventListener('keydown', e => {
+    if (e.key === 'Enter') goSearch(document.getElementById('dashSearch').value);
   });
+
+  // ── TOAST ──
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = 'toast show';
+    toast.style.backgroundColor = type === 'error' ? '#e74c3c' : '#1E293B';
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ── SEARCH REDIRECT ──
+  function goSearch(query) {
+    if (query && query.trim()) {
+      window.location.href = `search.html?q=${encodeURIComponent(query.trim())}`;
+    } else {
+      window.location.href = 'search.html';
+    }
+  }
 
   // ── INIT ──
   loadDashboard();

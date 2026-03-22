@@ -4,18 +4,314 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Provider Dashboard — FUTO Services</title>
-  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --slate-dark: #1E293B;
+      --slate-mid: #334155;
+      --slate-light: #64748B;
+      --blue-accent: #5D8AA8;
+      --blue-dark: #3E6E8E;
+      --blue-light: #A8BFCC;
+      --gold: #C8A87A;
+      --bg: #F0F4F7;
+      --surface: #F8FAFB;
+      --border: #E2EAF0;
+      --text: #1E293B;
+      --muted: #94A3B8;
+      --radius: 6px;
+      --radius-lg: 9px;
+      --danger: #C0392B;
+    }
+
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── TOPNAV ── */
+    .topnav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 52px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 8px rgba(15,23,42,0.06);
+    }
+    .logo { display: flex; align-items: baseline; gap: 2px; }
+    .logo-futo { font-size: 16px; font-weight: 800; color: var(--slate-dark); letter-spacing: -0.5px; }
+    .logo-dot { color: var(--blue-accent); }
+    .logo-svc { font-size: 13px; color: var(--muted); margin-left: 2px; }
+    .nav-browse { font-size: 13px; color: var(--slate-mid); font-weight: 500; }
+    .nav-r { display: flex; gap: 8px; }
+    .btn-ghost {
+      font-size: 11px; color: var(--slate-mid); background: transparent;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 6px 12px; cursor: pointer; font-family: inherit;
+    }
+    .btn-ghost:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .btn-dark {
+      font-size: 11px; color: #fff; background: var(--slate-dark);
+      border: none; border-radius: var(--radius);
+      padding: 6px 12px; cursor: pointer; font-weight: 600; font-family: inherit;
+    }
+
+    /* ── LAYOUT ── */
+    .dashboard-layout { display: flex; min-height: calc(100vh - 52px); }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 215px; background: var(--slate-dark); padding: 18px 0;
+      display: flex; flex-direction: column; flex-shrink: 0;
+      position: sticky; top: 52px; height: calc(100vh - 52px); overflow-y: auto;
+    }
+    .profile-block {
+      display: flex; align-items: center; gap: 9px;
+      padding: 0 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 14px;
+    }
+    .sidebar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--blue-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .sidebar-name { font-size: 12px; font-weight: 600; color: #fff; }
+    .sidebar-role { font-size: 10px; color: var(--slate-light); margin-top: 1px; }
+    .nsec {
+      font-size: 9px; color: #475569; text-transform: uppercase;
+      letter-spacing: 0.1em; font-weight: 600; padding: 0 15px; margin-bottom: 5px;
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 15px; font-size: 11px; color: rgba(255,255,255,0.5);
+      cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent;
+    }
+    .sidebar-link:hover:not(.active) { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+    .sidebar-link.active { background: rgba(93,138,168,0.15); color: #fff; border-left-color: var(--blue-accent); }
+    .ndot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.18); flex-shrink: 0; }
+    .ndot-b { background: var(--blue-accent); }
+    .ndot-g { background: var(--gold); }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 9px; padding: 10px 15px;
+      font-size: 11px; color: rgba(255,255,255,0.25); cursor: pointer;
+      border-top: 1px solid rgba(255,255,255,0.06); margin-top: 8px; padding-top: 12px;
+    }
+
+    /* ── MAIN ── */
+    .dashboard-main { flex: 1; padding: 24px; overflow: auto; }
+    .dashboard-header { margin-bottom: 20px; }
+    .dashboard-header h1 { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .dashboard-header p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border-radius: var(--radius-lg); padding: 14px; border: 1px solid var(--border); }
+    .stat-accent { width: 24px; height: 3px; border-radius: 2px; background: var(--blue-accent); margin-bottom: 10px; }
+    .stat-accent.gold { background: var(--gold); }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    .stat-value.empty { color: #CBD5E1; }
+    .stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Dashboard grid */
+    .dash-grid { display: flex; gap: 16px; align-items: flex-start; }
+    .left-col { flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .right-col { width: 230px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Cards */
+    .card {
+      background: #fff; border-radius: var(--radius-lg);
+      border: 1px solid var(--border); padding: 16px;
+    }
+    .card-title {
+      font-size: 10px; font-weight: 700; color: var(--text);
+      text-transform: uppercase; letter-spacing: 0.09em;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title-pct { font-size: 13px; font-weight: 800; color: var(--blue-accent); text-transform: none; letter-spacing: 0; }
+    .card-title-link { font-size: 10px; color: var(--blue-accent); font-weight: 500; text-transform: none; letter-spacing: 0; cursor: pointer; }
+
+    /* Progress */
+    .prog-wrap { background: var(--bg); border-radius: 4px; height: 6px; margin-bottom: 14px; overflow: hidden; }
+    .prog-fill { background: var(--blue-accent); height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+    /* Checklist */
+    .checklist { display: flex; flex-direction: column; gap: 9px; }
+    .check-item { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .check-done { color: var(--slate-mid); }
+    .check-todo { color: #CBD5E1; }
+    .check-box {
+      width: 16px; height: 16px; border-radius: 4px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .cb-done { background: var(--blue-accent); border: 1px solid var(--blue-accent); }
+    .cb-todo { background: transparent; border: 1.5px solid var(--border); }
+    .cb-tick { width: 8px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg); margin-top: -2px; }
+
+    /* Reviews */
+    .recent-empty { font-size: 12px; color: #CBD5E1; padding: 16px 0; text-align: center; }
+    .review-item { padding: 12px; background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 10px; }
+    .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .review-avatar {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--blue-accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .review-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .review-date { font-size: 10px; color: var(--muted); }
+    .review-stars { display: flex; gap: 2px; margin-bottom: 2px; }
+    .rstar { width: 8px; height: 8px; border-radius: 2px; background: var(--border); }
+    .rstar.f { background: var(--gold); }
+    .review-text { font-size: 12px; color: var(--slate-mid); line-height: 1.5; }
+
+    /* Quick Actions */
+    .qa-btn {
+      width: 100%; padding: 9px 14px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 8px; font-family: inherit; transition: all 0.15s;
+    }
+    .qa-primary { background: var(--slate-dark); color: #fff; border: none; }
+    .qa-primary:hover { background: #28374d; }
+    .qa-secondary { background: var(--surface); color: var(--slate-mid); border: 1px solid var(--border); }
+    .qa-secondary:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .qa-ghost { background: transparent; color: var(--blue-accent); border: 1px solid #C6D2DE; }
+    .qa-ghost:hover { background: #EAF3FB; }
+    .qa-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .qa-dot-b { background: var(--blue-accent); }
+    .qa-dot-g { background: var(--gold); }
+    .qa-dot-w { background: rgba(255,255,255,0.3); }
+
+    /* Tips */
+    .tip-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--bg);
+      font-size: 11px; color: var(--slate-light); line-height: 1.55;
+    }
+    .tip-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .tip-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 4px; }
+
+    /* Rating Summary */
+    .rating-summary { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .rating-big { font-size: 42px; font-weight: 800; color: var(--text); letter-spacing: -2px; }
+    .rating-stars-big { font-size: 18px; color: var(--gold); }
+    .rating-total { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Forms */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block; font-size: 10.5px; font-weight: 600;
+      color: var(--slate-mid); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: var(--radius); font-size: 13px; color: var(--text);
+      background: white; outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue-accent); }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Services list */
+    .service-manage-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: var(--bg); border-radius: var(--radius);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .service-manage-left { display: flex; align-items: center; gap: 10px; }
+    .service-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-accent); flex-shrink: 0; }
+    .service-manage-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .service-manage-desc { font-size: 11px; color: var(--muted); }
+    .btn-icon {
+      width: 28px; height: 28px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: white;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 11px; color: var(--muted); font-family: inherit;
+    }
+    .btn-icon:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .gallery-item { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--bg); border: 1px solid var(--border); position: relative; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .upload-zone:hover { border-color: var(--blue-accent); background: #EAF3FB; }
+    .upload-zone-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+    .upload-zone-dot-inner { width: 10px; height: 10px; border-radius: 50%; background: #CBD5E1; }
+    .upload-zone p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .upload-zone strong { color: var(--text); }
+
+    /* Profile photo block */
+    .photo-block { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .photo-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--blue-accent); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; flex-shrink: 0;
+      background-size: cover; background-position: center;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      padding: 10px 20px; background: var(--slate-dark); color: #fff;
+      border: none; border-radius: var(--radius);
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary:hover { background: #28374d; }
+    .btn-outline {
+      padding: 10px 18px; background: transparent; color: var(--blue-accent);
+      border: 1px solid #C6D2DE; border-radius: var(--radius);
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-outline:hover { background: #EAF3FB; }
+    .btn-danger {
+      padding: 10px 18px; background: #FFF0EE; color: var(--danger);
+      border: 1px solid #FFB0A0; border-radius: var(--radius);
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .btn-lg { padding: 12px 24px; font-size: 14px; }
+
+    /* Danger zone */
+    .danger-card { border: 1.5px solid #FFD5CC; }
+    .danger-title { font-size: 13px; font-weight: 700; color: var(--danger); margin-bottom: 8px; }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--slate-dark); color: white;
+      padding: 12px 24px; border-radius: 8px; font-size: 13px; font-family: inherit;
+      opacity: 0; pointer-events: none; transition: all 0.3s; z-index: 9999; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid { flex-direction: column; }
+      .right-col { width: 100%; }
+    }
+  </style>
 </head>
 <body>
 
-<nav class="navbar">
-  <a href="index.html" class="nav-logo">FUTO <span>Services</span></a>
-  <div class="nav-links">
-    <a href="search.html">Browse</a>
-  </div>
-  <div class="nav-cta">
-    <a href="provider-profile.html?id=1" class="btn btn-outline" style="font-size:0.82rem;">View My Profile</a>
-    <a href="index.html" class="btn btn-primary" onclick="logout(); return false;">Log Out</a>
+<!-- TOPNAV -->
+<nav class="topnav">
+  <a href="index.html" class="logo">
+    <span class="logo-futo">FUTO<span class="logo-dot">.</span></span>
+    <span class="logo-svc">Services</span>
+  </a>
+  <a href="search.html" class="nav-browse">Browse</a>
+  <div class="nav-r">
+    <a href="provider-profile.html?id=1" id="viewProfileLink"><button class="btn-ghost">View My Profile</button></a>
+    <button class="btn-dark" onclick="logout(); window.location.href='index.html';">Log Out</button>
   </div>
 </nav>
 
@@ -23,28 +319,28 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-profile">
+    <div class="profile-block">
       <div class="sidebar-avatar" id="sidebarInitials">…</div>
       <div>
         <div class="sidebar-name" id="sidebarName">Loading…</div>
-        <div class="sidebar-role">Provider Account</div>
+        <div class="sidebar-role">Provider account</div>
       </div>
     </div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">Dashboard</div>
-      <div class="sidebar-link active" onclick="showTab('overview')"><span class="link-icon">📊</span> Overview</div>
-      <div class="sidebar-link" onclick="showTab('profile')"><span class="link-icon">👤</span> My Profile</div>
-      <div class="sidebar-link" onclick="showTab('services')"><span class="link-icon">🛠️</span> My Services</div>
-      <div class="sidebar-link" onclick="showTab('gallery')"><span class="link-icon">🖼️</span> Gallery</div>
-      <div class="sidebar-link" onclick="showTab('reviews')"><span class="link-icon">⭐</span> Reviews</div>
-    </div>
+    <div class="nsec">Dashboard</div>
+    <div class="sidebar-link active" onclick="showTab('overview')"><div class="ndot ndot-b"></div> Overview</div>
+    <div class="sidebar-link" onclick="showTab('profile')"><div class="ndot ndot-g"></div> My Profile</div>
+    <div class="sidebar-link" onclick="showTab('services')"><div class="ndot ndot-b"></div> My Services</div>
+    <div class="sidebar-link" onclick="showTab('gallery')"><div class="ndot ndot-b"></div> Gallery</div>
+    <div class="sidebar-link" onclick="showTab('reviews')"><div class="ndot ndot-g"></div> Reviews</div>
 
-    <div class="sidebar-section">
-      <div class="sidebar-section-title">Account</div>
-      <div class="sidebar-link" onclick="showTab('settings')"><span class="link-icon">⚙️</span> Settings</div>
-      <div class="sidebar-link" onclick="window.location.href='index.html'"><span class="link-icon">🚪</span> Log Out</div>
+    <div style="margin-top:12px;">
+      <div class="nsec">Account</div>
     </div>
+    <div class="sidebar-link" onclick="showTab('settings')"><div class="ndot"></div> Settings</div>
+
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-logout" onclick="logout(); window.location.href='index.html';"><div class="ndot"></div> Log out</div>
   </aside>
 
   <!-- MAIN -->
@@ -53,93 +349,64 @@
     <!-- OVERVIEW TAB -->
     <div id="tab-overview">
       <div class="dashboard-header">
-        <h1 id="greetingText">Good morning 👋</h1>
+        <h1 id="greetingText">Good morning</h1>
         <p>Here's how your profile is performing</p>
       </div>
 
       <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-icon">👁️</div>
-          <div class="stat-value" id="statViews">—</div>
-          <div class="stat-label">Profile Views</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">💬</div>
-          <div class="stat-value" id="statContacts">—</div>
-          <div class="stat-label">WhatsApp Contacts</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">⭐</div>
-          <div class="stat-value" id="statRating">—</div>
-          <div class="stat-label">Average Rating</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">📝</div>
-          <div class="stat-value" id="statReviews">—</div>
-          <div class="stat-label">Total Reviews</div>
-        </div>
+        <div class="stat-card"><div class="stat-accent"></div><div class="stat-value" id="statViews">—</div><div class="stat-label">Profile Views</div></div>
+        <div class="stat-card"><div class="stat-accent"></div><div class="stat-value" id="statContacts">—</div><div class="stat-label">WhatsApp Contacts</div></div>
+        <div class="stat-card"><div class="stat-accent gold"></div><div class="stat-value empty" id="statRating">—</div><div class="stat-label">Average Rating</div></div>
+        <div class="stat-card"><div class="stat-accent gold"></div><div class="stat-value" id="statReviews">—</div><div class="stat-label">Total Reviews</div></div>
       </div>
 
-      <div class="dashboard-grid">
-        <div>
+      <div class="dash-grid">
+        <div class="left-col">
+
           <!-- Profile Completeness -->
-          <div class="dash-card" style="margin-bottom:1.5rem;">
-            <div class="dash-card-header">
-              <h3>Profile Completeness</h3>
-              <span style="font-size:0.85rem;color:var(--clay);font-weight:600;">75%</span>
+          <div class="card">
+            <div class="card-title">
+              <span>Profile Completeness</span>
+              <span class="card-title-pct" id="completePct">75%</span>
             </div>
-            <div style="background:var(--border);border-radius:50px;height:8px;margin-bottom:1rem;">
-              <div style="background:var(--clay);height:8px;border-radius:50px;width:75%;"></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:0.6rem;">
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
-                <span style="color:var(--sage);">✅</span> Business name & description
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
-                <span style="color:var(--sage);">✅</span> WhatsApp & phone number
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;">
-                <span style="color:var(--sage);">✅</span> Services listed
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--mid-brown);">
-                <span style="color:var(--border);">⬜</span> Profile photo uploaded
-              </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--mid-brown);">
-                <span style="color:var(--border);">⬜</span> Gallery photos added
-              </div>
+            <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:75%;"></div></div>
+            <div class="checklist">
+              <div class="check-item check-done"><div class="check-box cb-done"><div class="cb-tick"></div></div>Business name &amp; description</div>
+              <div class="check-item check-done"><div class="check-box cb-done"><div class="cb-tick"></div></div>WhatsApp &amp; phone number</div>
+              <div class="check-item check-done"><div class="check-box cb-done"><div class="cb-tick"></div></div>Services listed</div>
+              <div class="check-item check-todo"><div class="check-box cb-todo"></div>Profile photo uploaded</div>
+              <div class="check-item check-todo"><div class="check-box cb-todo"></div>Gallery photos added</div>
             </div>
           </div>
 
           <!-- Recent Reviews -->
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <h3>Recent Reviews</h3>
-              <a href="#" onclick="showTab('reviews')" style="font-size:0.8rem;color:var(--clay);">View all</a>
+          <div class="card">
+            <div class="card-title">
+              <span>Recent Reviews</span>
+              <span class="card-title-link" onclick="showTab('reviews')">View all</span>
             </div>
             <div id="recentReviewsList">
-              <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading reviews…</p>
+              <div class="recent-empty">No reviews yet — complete your profile to attract more clients</div>
             </div>
           </div>
+
         </div>
 
-        <!-- Tips Sidebar -->
-        <div>
-          <div class="dash-card" style="background:linear-gradient(135deg,var(--cream),white);margin-bottom:1rem;">
-            <h3 style="font-size:0.85rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">Quick Actions</h3>
-            <div style="display:flex;flex-direction:column;gap:0.65rem;">
-              <button class="btn btn-primary w-full" onclick="showTab('services')" style="justify-content:center;">+ Add New Service</button>
-              <button class="btn btn-outline w-full" onclick="showTab('gallery')" style="justify-content:center;">📷 Upload Photos</button>
-              <a href="provider-profile.html?id=1" class="btn btn-sage w-full" style="justify-content:center;text-align:center;">👁️ Preview Profile</a>
-            </div>
+        <div class="right-col">
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-title"><span>Quick Actions</span></div>
+            <button class="qa-btn qa-primary" onclick="showTab('services')"><div class="qa-dot qa-dot-w"></div>+ Add New Service</button>
+            <button class="qa-btn qa-secondary" onclick="showTab('gallery')"><div class="qa-dot qa-dot-b"></div>Upload Photos</button>
+            <a href="provider-profile.html?id=1" id="previewLink"><button class="qa-btn qa-ghost" style="width:100%;"><div class="qa-dot qa-dot-b"></div>Preview Profile</button></a>
           </div>
 
-          <div class="dash-card">
-            <h3 style="font-size:0.85rem;font-weight:600;color:var(--earth);margin-bottom:1rem;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:0.5px;">💡 Growth Tips</h3>
-            <div style="display:flex;flex-direction:column;gap:0.65rem;font-size:0.82rem;color:var(--earth-light);">
-              <p>📸 Providers with gallery photos get <strong style="color:var(--clay)">3x</strong> more views</p>
-              <p>⭐ Responding quickly leads to better ratings</p>
-              <p>✏️ Complete your profile for higher search ranking</p>
-            </div>
+          <!-- Growth Tips -->
+          <div class="card">
+            <div class="card-title"><span>Growth Tips</span></div>
+            <div class="tip-item"><div class="tip-dot"></div>Providers with gallery photos get <strong style="color:var(--text);">3x more views</strong></div>
+            <div class="tip-item"><div class="tip-dot"></div>Responding quickly leads to better ratings</div>
+            <div class="tip-item"><div class="tip-dot"></div>Complete your profile for higher search ranking</div>
           </div>
         </div>
       </div>
@@ -151,63 +418,34 @@
         <h1>Edit My Profile</h1>
         <p>Update your business information</p>
       </div>
-
       <div style="max-width:700px;">
-        <div class="dash-card">
-
-          <!-- Profile Photo -->
-          <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);">
-            <div id="profilePhotoAvatar" style="width:80px;height:80px;border-radius:50%;background:var(--clay);color:white;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;font-family:'Playfair Display',serif;flex-shrink:0;">…</div>
+        <div class="card">
+          <div class="photo-block">
+            <div class="photo-avatar" id="profilePhotoAvatar">…</div>
             <div>
-              <button class="btn btn-outline" onclick="triggerPhotoUpload()">📷 Upload Photo</button>
+              <button class="btn-outline" onclick="triggerPhotoUpload()">Upload Photo</button>
               <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(this)"/>
-              <p class="form-hint mt-1">Recommended: Square image, at least 200x200px</p>
+              <p class="form-hint" style="margin-top:6px;">Square image, at least 200×200px</p>
             </div>
           </div>
-
-          <div class="form-group">
-            <label>Business Name</label>
-            <input type="text" id="fieldBusinessName" placeholder="Your business name" />
-          </div>
-          <div class="form-group">
-            <label>Your Full Name</label>
-            <input type="text" id="fieldFullName" placeholder="Your full name" />
-          </div>
+          <div class="form-group"><label>Business Name</label><input type="text" id="fieldBusinessName" placeholder="Your business name" /></div>
+          <div class="form-group"><label>Your Full Name</label><input type="text" id="fieldFullName" placeholder="Your full name" /></div>
           <div class="form-group">
             <label>Service Category</label>
             <select id="fieldCategory">
-              <option>Home Services</option>
-              <option>Cleaning</option>
-              <option>Digital Services</option>
-              <option>Tutoring</option>
-              <option>Food & Catering</option>
-              <option>Health & Wellness</option>
-              <option>Beauty & Fashion</option>
+              <option>Home Services</option><option>Cleaning</option><option>Digital Services</option>
+              <option>Tutoring</option><option>Food &amp; Catering</option>
+              <option>Health &amp; Wellness</option><option>Beauty &amp; Fashion</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Business Description</label>
-            <textarea id="fieldDescription" rows="3" placeholder="Describe your services…"></textarea>
-          </div>
+          <div class="form-group"><label>Business Description</label><textarea id="fieldDescription" rows="3" placeholder="Describe your services…"></textarea></div>
           <div class="form-row">
-            <div class="form-group">
-              <label>WhatsApp Number</label>
-              <input type="tel" id="fieldWhatsapp" placeholder="+234 800 000 0000" />
-            </div>
-            <div class="form-group">
-              <label>Phone Number</label>
-              <input type="tel" id="fieldPhone" placeholder="+234 800 000 0000" />
-            </div>
+            <div class="form-group"><label>WhatsApp Number</label><input type="tel" id="fieldWhatsapp" placeholder="+234 800 000 0000" /></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="fieldPhone" placeholder="+234 800 000 0000" /></div>
           </div>
-          <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" id="fieldEmail" placeholder="your@email.com" />
-          </div>
-          <div class="form-group">
-            <label>Service Area</label>
-            <input type="text" id="fieldArea" placeholder="e.g. FUTO Campus & Owerri" />
-          </div>
-          <button class="btn btn-primary btn-lg" onclick="saveProfile()">Save Changes</button>
+          <div class="form-group"><label>Email Address</label><input type="email" id="fieldEmail" placeholder="your@email.com" /></div>
+          <div class="form-group"><label>Service Area</label><input type="text" id="fieldArea" placeholder="e.g. FUTO Campus &amp; Owerri" /></div>
+          <button class="btn-primary btn-lg" onclick="saveProfile()">Save Changes</button>
         </div>
       </div>
     </div>
@@ -218,33 +456,23 @@
         <h1>My Services</h1>
         <p>Manage the services you offer to clients</p>
       </div>
-
       <div style="max-width:700px;">
-        <div class="dash-card" style="margin-bottom:1.5rem;">
-          <div class="dash-card-header">
-            <h3>Active Services</h3>
-            <button class="btn btn-primary" style="font-size:0.8rem;padding:0.4rem 0.9rem;" onclick="toggleAddService()">+ Add Service</button>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title">
+            <span>Active Services</span>
+            <button class="btn-outline" style="padding:4px 12px;font-size:11px;" onclick="toggleAddService()">+ Add Service</button>
           </div>
-
-          <div class="service-manage-list" id="servicesList">
-            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading services…</p>
+          <div id="servicesList">
+            <p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">Loading services…</p>
           </div>
         </div>
-
-        <!-- Add Service Form -->
-        <div class="dash-card hidden" id="addServiceForm">
-          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Add New Service</h3>
-          <div class="form-group">
-            <label>Service Name</label>
-            <input type="text" id="newServiceName" placeholder="e.g. Generator Repair" />
-          </div>
-          <div class="form-group">
-            <label>Short Description</label>
-            <input type="text" id="newServiceDesc" placeholder="Brief description of this service" />
-          </div>
-          <div style="display:flex;gap:0.75rem;">
-            <button class="btn btn-primary" onclick="addService()">Add Service</button>
-            <button class="btn btn-outline" onclick="toggleAddService()">Cancel</button>
+        <div class="card hidden" id="addServiceForm">
+          <div class="card-title"><span>Add New Service</span></div>
+          <div class="form-group"><label>Service Name</label><input type="text" id="newServiceName" placeholder="e.g. Generator Repair" /></div>
+          <div class="form-group"><label>Short Description</label><input type="text" id="newServiceDesc" placeholder="Brief description of this service" /></div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-primary" onclick="addService()">Add Service</button>
+            <button class="btn-outline" onclick="toggleAddService()">Cancel</button>
           </div>
         </div>
       </div>
@@ -256,21 +484,18 @@
         <h1>Service Gallery</h1>
         <p>Upload photos of your work to attract more clients</p>
       </div>
-
       <div style="max-width:700px;">
-        <div class="dash-card">
-          <div class="dash-card-header">
-            <h3>Photos (6)</h3>
-            <span style="font-size:0.8rem;color:var(--mid-brown);">Max 12 photos</span>
+        <div class="card">
+          <div class="card-title">
+            <span>Photos</span>
+            <span style="font-size:10px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;">Max 12 photos</span>
           </div>
-
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.25rem;" id="galleryGrid">
-            <p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">Loading gallery…</p>
+          <div class="gallery-grid" id="galleryGrid">
+            <p style="font-size:13px;color:var(--muted);grid-column:1/-1;text-align:center;padding:12px 0;">Loading gallery…</p>
           </div>
-
           <div class="upload-zone" onclick="triggerGalleryUpload()">
             <input type="file" id="galleryFileInput" accept="image/*" style="display:none;" onchange="uploadGalleryPhoto(this)"/>
-            <div style="font-size:2rem;margin-bottom:0.5rem;">📷</div>
+            <div class="upload-zone-dot"><div class="upload-zone-dot-inner"></div></div>
             <p><strong>Click to upload photos</strong><br/>JPG, PNG up to 5MB each</p>
           </div>
         </div>
@@ -283,19 +508,17 @@
         <h1>Client Reviews</h1>
         <p>See what clients are saying about your services</p>
       </div>
-
       <div style="max-width:700px;">
-        <div class="dash-card">
-          <div class="rating-summary" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <div class="rating-summary">
             <div class="rating-big" id="reviewsRatingBig">—</div>
             <div>
               <div class="rating-stars-big" id="reviewsStarsBig">★★★★★</div>
               <div class="rating-total" id="reviewsTotalLabel">Loading…</div>
             </div>
           </div>
-
-          <div class="reviews-list" id="allReviewsList">
-            <p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">Loading reviews…</p>
+          <div id="allReviewsList">
+            <p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">Loading reviews…</p>
           </div>
         </div>
       </div>
@@ -308,27 +531,17 @@
         <p>Manage your account preferences</p>
       </div>
       <div style="max-width:500px;">
-        <div class="dash-card">
-          <h3 style="font-size:0.9rem;font-weight:600;color:var(--earth);margin-bottom:1.25rem;font-family:'DM Sans',sans-serif;">Change Password</h3>
-          <div class="form-group">
-            <label>Current Password</label>
-            <input type="password" placeholder="••••••••" />
-          </div>
-          <div class="form-group">
-            <label>New Password</label>
-            <input type="password" placeholder="••••••••" />
-          </div>
-          <div class="form-group">
-            <label>Confirm New Password</label>
-            <input type="password" placeholder="••••••••" />
-          </div>
-          <button class="btn btn-primary" onclick="showToast('Password updated! (Demo mode)')">Update Password</button>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-title"><span>Change Password</span></div>
+          <div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••" /></div>
+          <div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••" /></div>
+          <div class="form-group"><label>Confirm New Password</label><input type="password" placeholder="••••••••" /></div>
+          <button class="btn-primary" onclick="showToast('Password update coming soon!')">Update Password</button>
         </div>
-
-        <div class="dash-card" style="margin-top:1rem;border:1.5px solid #FFD5CC;">
-          <h3 style="font-size:0.9rem;font-weight:600;color:#C0392B;margin-bottom:0.75rem;font-family:'DM Sans',sans-serif;">Danger Zone</h3>
-          <p style="font-size:0.85rem;color:var(--mid-brown);margin-bottom:1rem;">Deleting your account will remove your profile and all reviews permanently.</p>
-          <button class="btn" style="background:#FFF0EE;color:#C0392B;border:1px solid #FFB0A0;" onclick="showToast('Account deletion requires backend confirmation.')">Delete Account</button>
+        <div class="card danger-card">
+          <div class="danger-title">Danger Zone</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;">Deleting your account will remove your profile and all reviews permanently.</p>
+          <button class="btn-danger" onclick="showToast('Account deletion requires backend confirmation.')">Delete Account</button>
         </div>
       </div>
     </div>
@@ -345,16 +558,14 @@
   const user = getUser();
   if (!user) window.location.href = 'auth.html';
 
-  // ── TAB SYSTEM ──
+  // ── TABS ──
   const tabs = ["overview", "profile", "services", "gallery", "reviews", "settings"];
   function showTab(name) {
-    tabs.forEach(t => {
-      document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-    });
-    document.querySelectorAll(".sidebar-link").forEach(link => link.classList.remove("active"));
+    tabs.forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+    document.querySelectorAll(".sidebar-link").forEach(l => l.classList.remove("active"));
+    const idx = tabs.indexOf(name);
     const links = document.querySelectorAll(".sidebar-link");
-    const tabIndex = tabs.indexOf(name);
-    if (links[tabIndex]) links[tabIndex].classList.add("active");
+    if (links[idx]) links[idx].classList.add("active");
   }
 
   // ── HELPERS ──
@@ -376,22 +587,33 @@
     const full = Math.round(rating || 0);
     return '★'.repeat(full) + '☆'.repeat(5 - full);
   }
+  function renderStarsDots(rating) {
+    const full = Math.round(rating || 0);
+    let h = '';
+    for (let i = 0; i < 5; i++) h += `<div class="rstar${i < full ? ' f' : ''}"></div>`;
+    return h;
+  }
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show';
+    t.style.backgroundColor = type === 'error' ? '#e74c3c' : '#1E293B';
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
 
-  // ── LOAD DASHBOARD DATA ──
+  // ── LOAD DASHBOARD ──
   let providerProfile = null;
 
   async function loadDashboard() {
-    // Greeting
     const hour = new Date().getHours();
     const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-    const firstName = user.first_name || user.name || user.full_name || 'there';    document.getElementById('greetingText').textContent = `${greeting}, ${firstName} 👋`;
+    const firstName = user.first_name || user.name || user.full_name || 'there';
+    document.getElementById('greetingText').textContent = `${greeting}, ${firstName}`;
 
-    // Sidebar
     document.getElementById('sidebarName').textContent = user.business_name || user.name || 'My Business';
     document.getElementById('sidebarInitials').textContent = getInitials(user.business_name || user.name);
     document.getElementById('profilePhotoAvatar').textContent = getInitials(user.business_name || user.name);
 
-    // Load provider profile from API
     try {
       const res = await Providers.getMyProfile();
       if (res && !res.error) {
@@ -399,7 +621,6 @@
         populateProfile(res);
         populateStats(res);
       } else {
-        // Fallback: use user object from localStorage
         populateProfile(user);
         populateStats(user);
       }
@@ -408,17 +629,16 @@
       populateStats(user);
     }
 
-    // Load services
-    if (user.provider_id || (providerProfile && providerProfile.id)) {
-      const pid = user.provider_id || providerProfile.id;
+    const pid = user.provider_id || (providerProfile && providerProfile.id);
+    if (pid) {
       loadServices(pid);
       loadReviews(pid);
       loadGallery(pid);
     } else {
-      document.getElementById('servicesList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No services yet. Add your first service above!</p>';
-      document.getElementById('recentReviewsList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
-      document.getElementById('allReviewsList').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
-      document.getElementById('galleryGrid').innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">No photos yet.</p>';
+      document.getElementById('servicesList').innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">No services yet. Add your first service above!</p>';
+      document.getElementById('recentReviewsList').innerHTML = '<div class="recent-empty">No reviews yet.</div>';
+      document.getElementById('allReviewsList').innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">No reviews yet.</p>';
+      document.getElementById('galleryGrid').innerHTML = '<p style="font-size:13px;color:var(--muted);grid-column:1/-1;text-align:center;padding:12px 0;">No photos yet.</p>';
     }
   }
 
@@ -432,7 +652,6 @@
     set('fieldEmail', p.email || user.email);
     set('fieldArea', p.area || p.service_area);
 
-    // Set category dropdown
     const cat = document.getElementById('fieldCategory');
     if (cat && p.category) {
       for (let opt of cat.options) {
@@ -440,7 +659,6 @@
       }
     }
 
-    // Profile photo
     const avatar = document.getElementById('profilePhotoAvatar');
     if (p.profile_photo) {
       avatar.style.backgroundImage = `url(${p.profile_photo})`;
@@ -450,7 +668,6 @@
       avatar.textContent = getInitials(p.business_name || p.name);
     }
 
-    // View My Profile link
     if (p.id) {
       document.querySelectorAll('a[href^="provider-profile.html"]').forEach(a => {
         a.href = `provider-profile.html?id=${p.id}`;
@@ -459,15 +676,13 @@
   }
 
   function populateStats(p) {
-    document.getElementById('statViews').textContent = p.profile_views ?? '—';
+    document.getElementById('statViews').textContent    = p.profile_views ?? '—';
     document.getElementById('statContacts').textContent = p.whatsapp_contacts ?? '—';
-    document.getElementById('statRating').textContent = p.average_rating ? parseFloat(p.average_rating).toFixed(1) : '—';
-    document.getElementById('statReviews').textContent = p.review_count ?? '—';
-
-    // Reviews tab summary
+    document.getElementById('statRating').textContent   = p.average_rating ? parseFloat(p.average_rating).toFixed(1) : '—';
+    document.getElementById('statReviews').textContent  = p.review_count ?? '—';
     if (p.average_rating) {
-      document.getElementById('reviewsRatingBig').textContent = parseFloat(p.average_rating).toFixed(1);
-      document.getElementById('reviewsStarsBig').textContent = renderStarsStr(Math.round(p.average_rating));
+      document.getElementById('reviewsRatingBig').textContent  = parseFloat(p.average_rating).toFixed(1);
+      document.getElementById('reviewsStarsBig').textContent   = renderStarsStr(Math.round(p.average_rating));
     }
     document.getElementById('reviewsTotalLabel').textContent = p.review_count ? `${p.review_count} reviews total` : '0 reviews';
   }
@@ -477,21 +692,19 @@
     const list = document.getElementById('servicesList');
     const services = Array.isArray(res) ? res : (res.services || []);
     if (!services.length) {
-      list.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No services yet. Add your first one!</p>';
+      list.innerHTML = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">No services yet. Add your first one!</p>';
       return;
     }
     list.innerHTML = services.map(s => `
       <div class="service-manage-item" data-id="${s.id}">
         <div class="service-manage-left">
-          <span class="service-manage-icon">🛠️</span>
+          <div class="service-dot"></div>
           <div>
             <div class="service-manage-name">${s.name}</div>
             <div class="service-manage-desc">${s.description || 'No description'}</div>
           </div>
         </div>
-        <div class="service-actions">
-          <button class="btn-icon" onclick="deleteService(${s.id}, this)">🗑️</button>
-        </div>
+        <button class="btn-icon" onclick="deleteService(${s.id}, this)">✕</button>
       </div>
     `).join('');
   }
@@ -500,14 +713,12 @@
     const res = await Reviews.getByProvider(pid);
     const reviews = Array.isArray(res) ? res : (res.reviews || []);
 
-    // Recent reviews on overview tab
     const recentEl = document.getElementById('recentReviewsList');
-    // All reviews on reviews tab
-    const allEl = document.getElementById('allReviewsList');
+    const allEl    = document.getElementById('allReviewsList');
 
     if (!reviews.length) {
-      const empty = '<p style="font-size:0.85rem;color:var(--mid-brown);text-align:center;padding:1rem 0;">No reviews yet.</p>';
-      recentEl.innerHTML = empty;
+      const empty = '<p style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0;">No reviews yet.</p>';
+      recentEl.innerHTML = '<div class="recent-empty">No reviews yet — complete your profile to attract more clients</div>';
       allEl.innerHTML = empty;
       return;
     }
@@ -518,8 +729,8 @@
           <div class="review-avatar">${getInitials(r.reviewer_name || r.name || 'A')}</div>
           <div>
             <div class="review-name">${r.reviewer_name || r.name || 'Anonymous'}</div>
-            <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="color:#E8A838;font-size:0.8rem;">${renderStarsStr(r.rating)}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="review-stars">${renderStarsDots(r.rating)}</div>
               <span class="review-date">${timeAgo(r.created_at)}</span>
             </div>
           </div>
@@ -529,26 +740,27 @@
     `;
 
     recentEl.innerHTML = reviews.slice(0, 2).map(r => `
-      <div class="review-client-item">
-        <div class="review-avatar">${getInitials(r.reviewer_name || r.name || 'A')}</div>
-        <div>
-          <div style="font-weight:600;font-size:0.875rem;">${r.reviewer_name || r.name || 'Anonymous'}</div>
-          <div style="color:#E8A838;font-size:0.8rem;">${renderStarsStr(r.rating)}</div>
-          <p style="font-size:0.82rem;color:var(--earth-light);margin-top:0.25rem;">${r.comment || r.text || ''}</p>
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-avatar">${getInitials(r.reviewer_name || r.name || 'A')}</div>
+          <div>
+            <div class="review-name">${r.reviewer_name || r.name || 'Anonymous'}</div>
+            <div class="review-stars">${renderStarsDots(r.rating)}</div>
+          </div>
         </div>
+        <p class="review-text">${r.comment || r.text || ''}</p>
       </div>
     `).join('');
 
     allEl.innerHTML = reviews.map(reviewHTML).join('');
 
-    // Update stats from reviews
     if (reviews.length) {
       const avg = (reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1);
-      document.getElementById('statRating').textContent = avg;
-      document.getElementById('statReviews').textContent = reviews.length;
-      document.getElementById('reviewsRatingBig').textContent = avg;
-      document.getElementById('reviewsStarsBig').textContent = renderStarsStr(Math.round(avg));
-      document.getElementById('reviewsTotalLabel').textContent = `${reviews.length} reviews total`;
+      document.getElementById('statRating').textContent         = avg;
+      document.getElementById('statReviews').textContent        = reviews.length;
+      document.getElementById('reviewsRatingBig').textContent   = avg;
+      document.getElementById('reviewsStarsBig').textContent    = renderStarsStr(Math.round(avg));
+      document.getElementById('reviewsTotalLabel').textContent  = `${reviews.length} reviews total`;
     }
   }
 
@@ -557,38 +769,37 @@
     const photos = Array.isArray(res) ? res : (res.photos || res.gallery || []);
     const grid = document.getElementById('galleryGrid');
     if (!photos.length) {
-      grid.innerHTML = '<p style="font-size:0.85rem;color:var(--mid-brown);grid-column:1/-1;text-align:center;padding:1rem 0;">No photos yet. Upload some to attract more clients!</p>';
+      grid.innerHTML = '<p style="font-size:13px;color:var(--muted);grid-column:1/-1;text-align:center;padding:12px 0;">No photos yet. Upload some to attract more clients!</p>';
       return;
     }
     grid.innerHTML = photos.map(p => `
-  <div id="gallery-item-${p.id}" style="position:relative;aspect-ratio:1;border-radius:var(--radius);overflow:hidden;background:var(--cream);border:1px solid var(--border);">
-    <img src="${p.url || p.image_url}" alt="Gallery" style="width:100%;height:100%;object-fit:cover;"/>
-    <button onclick="deleteGalleryPhoto(${p.id})" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:white;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;z-index:10;">✕</button>
-  </div>
-`).join('');
+      <div id="gallery-item-${p.id}" class="gallery-item">
+        <img src="${p.url || p.image_url}" alt="Gallery"/>
+        <button onclick="deleteGalleryPhoto(${p.id})" style="position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.6);color:white;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;z-index:10;">✕</button>
+      </div>
+    `).join('');
   }
 
   // ── SAVE PROFILE ──
   async function saveProfile() {
     const data = {
       business_name: document.getElementById('fieldBusinessName').value,
-      owner_name: document.getElementById('fieldFullName').value,
-      category: document.getElementById('fieldCategory').value,
-      description: document.getElementById('fieldDescription').value,
-      whatsapp: document.getElementById('fieldWhatsapp').value,
-      phone: document.getElementById('fieldPhone').value,
-      area: document.getElementById('fieldArea').value
+      owner_name:    document.getElementById('fieldFullName').value,
+      category:      document.getElementById('fieldCategory').value,
+      description:   document.getElementById('fieldDescription').value,
+      whatsapp:      document.getElementById('fieldWhatsapp').value,
+      phone:         document.getElementById('fieldPhone').value,
+      area:          document.getElementById('fieldArea').value
     };
     const res = await Providers.update(data);
     if (res && !res.error) {
-      showToast('✅ Profile saved successfully!');
-      // Update localStorage user
+      showToast('Profile saved successfully!');
       const updated = { ...user, ...data };
       localStorage.setItem('user', JSON.stringify(updated));
-      document.getElementById('sidebarName').textContent = data.business_name || data.owner_name;
+      document.getElementById('sidebarName').textContent     = data.business_name || data.owner_name;
       document.getElementById('sidebarInitials').textContent = getInitials(data.business_name || data.owner_name);
     } else {
-      showToast('❌ ' + (res.error || 'Could not save profile. Try again.'));
+      showToast(res.error || 'Could not save profile. Try again.', 'error');
     }
   }
 
@@ -596,85 +807,66 @@
   function toggleAddService() {
     document.getElementById("addServiceForm").classList.toggle("hidden");
   }
-
   async function addService() {
     const name = document.getElementById("newServiceName").value.trim();
     const desc = document.getElementById("newServiceDesc").value.trim();
-    if (!name) { showToast("Please enter a service name"); return; }
+    if (!name) { showToast("Please enter a service name", 'error'); return; }
     const res = await Services.add({ name, description: desc });
     if (res && !res.error) {
-      showToast("✅ Service added!");
+      showToast("Service added!");
       document.getElementById("newServiceName").value = "";
       document.getElementById("newServiceDesc").value = "";
       toggleAddService();
       const pid = user.provider_id || (providerProfile && providerProfile.id);
       if (pid) loadServices(pid);
     } else {
-      showToast('❌ ' + (res.error || 'Could not add service.'));
+      showToast(res.error || 'Could not add service.', 'error');
     }
   }
 
- async function deleteGalleryPhoto(id) {
-  const res = await Gallery.delete(id);
-  if (res && !res.error) {
-    const el = document.getElementById(`gallery-item-${id}`);
-    if (el) el.remove();
-    showToast('Photo deleted');
-  } else {
-    showToast('❌ Could not delete photo.');
-  }
-}
-
-  // ── GALLERY UPLOAD ──
-  function triggerGalleryUpload() {
-    document.getElementById('galleryFileInput').click();
-  }
+  // ── GALLERY ──
+  function triggerGalleryUpload() { document.getElementById('galleryFileInput').click(); }
   async function uploadGalleryPhoto(input) {
-    const file = input.files[0];
-    if (!file) return;
+    const file = input.files[0]; if (!file) return;
     showToast('Uploading…');
     const formData = new FormData();
     formData.append('image', file);
     const res = await Gallery.upload(formData);
     if (res && !res.error) {
-      showToast('✅ Photo uploaded!');
+      showToast('Photo uploaded!');
       const pid = user.provider_id || (providerProfile && providerProfile.id);
       if (pid) loadGallery(pid);
     } else {
-      showToast('❌ ' + (res.error || 'Upload failed.'));
+      showToast(res.error || 'Upload failed.', 'error');
+    }
+  }
+  async function deleteGalleryPhoto(id) {
+    const res = await Gallery.delete(id);
+    if (res && !res.error) {
+      const el = document.getElementById(`gallery-item-${id}`);
+      if (el) el.remove();
+      showToast('Photo deleted');
+    } else {
+      showToast('Could not delete photo.', 'error');
     }
   }
 
-async function deleteGalleryPhoto(id) {
-  const res = await Gallery.delete(id);
-  if (res && !res.error) {
-    const el = document.getElementById(`gallery-item-${id}`);
-    if (el) el.remove();
-    showToast('Photo deleted');
-  } else {
-    showToast('❌ Could not delete photo.');
-  }
-}
-
-  // ── PROFILE PHOTO UPLOAD ──
-  function triggerPhotoUpload() {
-    document.getElementById('photoFileInput').click();
-  }
+  // ── PROFILE PHOTO ──
+  function triggerPhotoUpload() { document.getElementById('photoFileInput').click(); }
   async function uploadProfilePhoto(input) {
-    const file = input.files[0];
-    if (!file) return;
+    const file = input.files[0]; if (!file) return;
     showToast('Uploading…');
     const formData = new FormData();
     formData.append('image', file);
     const res = await Gallery.uploadProfilePhoto(formData);
     if (res && !res.error) {
-      showToast('✅ Profile photo updated!');
+      showToast('Profile photo updated!');
       const avatar = document.getElementById('profilePhotoAvatar');
       avatar.style.backgroundImage = `url(${res.url || res.photo_url})`;
-      avatar.style.backgroundSize = 'cover';
+      avatar.style.backgroundSize  = 'cover';
       avatar.textContent = '';
     } else {
-      showToast('❌ ' + (res.error || 'Upload failed.'));
+      showToast(res.error || 'Upload failed.', 'error');
     }
   }
 

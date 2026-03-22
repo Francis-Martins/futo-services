@@ -208,41 +208,69 @@ function smartSearch(query, category = "All") {
 }
 
 // ── RENDER STARS ──
+// FIX 1: Star color — uses box-style dots matching the design system
 function renderStars(rating) {
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5 ? 1 : 0;
-  const empty = 5 - full - half;
-  return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(empty);
+  const full = Math.round(rating);
+  let html = '<div style="display:flex;gap:2px;">';
+  for (let i = 0; i < 5; i++) {
+    html += `<div style="width:10px;height:10px;border-radius:2px;background:${i < full ? '#C8A87A' : '#E2EAF0'};"></div>`;
+  }
+  html += '</div>';
+  return html;
 }
+
+// ── CATEGORY THUMB COLORS ──
+const categoryThumbBg = {
+  'Cleaning':         '#EAF3FB',
+  'Tutoring':         '#FEF3E2',
+  'Home Services':    '#EAE8E0',
+  'Food & Catering':  '#E8F5F0',
+  'Digital Services': '#F3EAF8',
+  'Health & Wellness':'#EAF3DE',
+  'Beauty & Fashion': '#FEF0F8',
+};
+const categoryAvatarBg = {
+  'Cleaning':         '#5D8AA8',
+  'Tutoring':         '#C8A87A',
+  'Home Services':    '#466D85',
+  'Food & Catering':  '#1D9E75',
+  'Digital Services': '#7A6AAB',
+  'Health & Wellness':'#5A8A5A',
+  'Beauty & Fashion': '#A86AA8',
+};
 
 // ── RENDER PROVIDER CARD ──
 function renderProviderCard(p) {
+  // FIX 2: Category-colored thumb background, no emoji — just initials circle
+  const thumbBg  = categoryThumbBg[p.category]  || '#EAE8E0';
+  const avatarBg = categoryAvatarBg[p.category] || '#5D8AA8';
+
   return `
     <div class="provider-card" onclick="window.location='provider-profile.html?id=${p.id}'">
-      <div class="card-image">
-        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,var(--cream),var(--border))">
-          ${p.categoryIcon}
-        </div>
+      <div class="card-image" style="background:${thumbBg};">
+        <div style="width:52px;height:52px;border-radius:50%;background:${avatarBg};display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;">${p.initials}</div>
         <span class="card-category">${p.category}</span>
       </div>
       <div class="card-body">
         <div class="card-provider">
-          <div class="card-avatar">${p.initials}</div>
+          <div class="card-avatar" style="background:${avatarBg};">${p.initials}</div>
           <div class="card-info">
             <h3>${p.name}</h3>
             <span>${p.owner}</span>
           </div>
         </div>
         <div class="card-rating">
-          <span class="stars">${renderStars(p.rating)}</span>
-          <span class="rating-count">${p.rating} (${p.reviewCount})</span>
+          ${renderStars(p.rating)}
+          <span class="rating-count" style="margin-left:6px;">${p.rating} (${p.reviewCount})</span>
         </div>
-        <div class="card-services">
+        <div class="card-services" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:0.75rem;">
           ${p.services.slice(0, 3).map(s => `<span class="service-tag">${s}</span>`).join("")}
           ${p.services.length > 3 ? `<span class="service-tag">+${p.services.length - 3}</span>` : ""}
         </div>
         <div class="card-footer">
-          <span class="card-area">📍 ${p.area}</span>
+          <span class="card-area">
+            <span style="width:5px;height:5px;border-radius:50%;background:#C8A87A;display:inline-block;margin-right:4px;vertical-align:middle;"></span>${p.area}
+          </span>
           <span class="btn btn-primary" style="font-size:0.75rem;padding:0.35rem 0.9rem;">View</span>
         </div>
       </div>

@@ -4,8 +4,295 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Login / Register — FUTO Services</title>
-  <link rel="stylesheet" href="css/style.css"/>
   <script src="js/api.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --slate-dark: #1E293B;
+      --slate-mid: #334155;
+      --slate-light: #64748B;
+      --blue-accent: #5D8AA8;
+      --gold: #C8A87A;
+      --cream-bg: #F8FAFB;
+      --border: #E2EAF0;
+      --text: #1E293B;
+      --muted: #94A3B8;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #eef1f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .auth-page {
+      display: grid;
+      grid-template-columns: 42% 1fr;
+      width: 100%;
+      max-width: 960px;
+      min-height: 580px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    /* ── LEFT PANEL ── */
+    .auth-left {
+      background: #1E293B;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(93,138,168,0.12);
+      bottom: -90px; right: -90px;
+    }
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: rgba(200,168,122,0.08);
+      top: 40px; right: 24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      position: relative;
+      z-index: 1;
+    }
+    .logo-futo { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .logo-dot { color: #5D8AA8; }
+    .logo-svc { font-size: 14px; font-weight: 400; color: #64748B; margin-left: 2px; }
+
+    .left-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 2.5rem 0;
+    }
+
+    .left-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(93,138,168,0.15);
+      border: 1px solid rgba(93,138,168,0.3);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 10px;
+      color: #A8BFCC;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 500;
+      margin-bottom: 18px;
+      width: fit-content;
+    }
+    .left-tag-dot { width: 5px; height: 5px; border-radius: 50%; background: #5D8AA8; }
+
+    .left-h { font-size: 28px; font-weight: 800; color: #fff; line-height: 1.15; letter-spacing: -0.5px; margin-bottom: 14px; }
+    .left-h em { color: #C8A87A; font-style: normal; }
+    .left-sub { font-size: 12.5px; color: rgba(255,255,255,0.45); line-height: 1.7; margin-bottom: 32px; }
+
+    .features { display: flex; flex-direction: column; gap: 14px; }
+    .feature { display: flex; align-items: center; gap: 12px; }
+    .feature-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: rgba(93,138,168,0.15);
+      border: 1px solid rgba(93,138,168,0.25);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .fi-dot { width: 8px; height: 8px; border-radius: 50%; background: #5D8AA8; }
+    .fi-dot-gold { background: #C8A87A; }
+    .feature-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+
+    .left-footer { font-size: 10px; color: rgba(255,255,255,0.2); position: relative; z-index: 1; }
+
+    /* ── RIGHT PANEL ── */
+    .auth-right {
+      background: #F8FAFB;
+      padding: 48px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    /* Mode tabs */
+    .mode-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+    .mode-tab {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0 0 12px;
+      margin-right: 24px;
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: none;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .mode-tab.active { color: var(--text); border-bottom-color: var(--blue-accent); font-weight: 600; }
+
+    .form-head { margin-bottom: 22px; }
+    .form-title { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.4px; margin-bottom: 4px; }
+    .form-sub { font-size: 12px; color: var(--muted); }
+
+    /* Role tabs */
+    .role-tabs {
+      display: flex;
+      background: #EEF1F5;
+      border-radius: var(--radius);
+      padding: 3px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .role-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+    .role-tab.active {
+      background: white;
+      color: var(--slate-dark);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* Form fields */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--slate-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--text);
+      background: white;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--blue-accent);
+      box-shadow: 0 0 0 3px rgba(93,138,168,0.12);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .forgot { text-align: right; margin-top: -4px; margin-bottom: 18px; }
+    .forgot a { font-size: 11px; color: var(--blue-accent); text-decoration: none; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--slate-dark);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      font-family: inherit;
+      transition: background 0.2s;
+      margin-bottom: 16px;
+    }
+    .btn-primary:hover { background: #28374d; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-text { font-size: 11px; color: #CBD5E1; }
+
+    .switch-row { font-size: 12px; color: var(--muted); text-align: center; margin-top: 18px; }
+    .switch-row a { color: var(--blue-accent); font-weight: 600; text-decoration: none; cursor: pointer; }
+
+    .terms-row { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.6; }
+    .terms-row a { color: var(--blue-accent); text-decoration: none; }
+
+    .provider-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      background: #EEF1F5;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border-left: 3px solid var(--blue-accent);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1E293B;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 700px) {
+      body { padding: 0; }
+      .auth-page { grid-template-columns: 1fr; border-radius: 0; min-height: 100vh; }
+      .auth-left { display: none; }
+      .auth-right { padding: 32px 24px; justify-content: flex-start; padding-top: 48px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -13,166 +300,174 @@
 
   <!-- LEFT PANEL -->
   <div class="auth-left">
-    <div>
-      <a href="index.html" class="nav-logo" style="color:white;margin-bottom:2rem;display:block;">FUTO <span style="color:#5BAF7E">Services</span></a>
-      <h2 id="leftTitle">Join the FUTO Services Community</h2>
-      <p id="leftSubtitle">Whether you're looking for services or offering them, FUTO Services connects you with the right people on campus.</p>
+    <div class="logo">
+      <div class="logo-futo">FUTO<span class="logo-dot">.</span></div>
+      <div class="logo-svc">Services</div>
+    </div>
 
-      <div class="auth-features">
-        <div class="auth-feature">
-          <div class="auth-feature-icon">🔍</div>
-          <span>Search hundreds of local service providers instantly</span>
+    <div class="left-body">
+      <div class="left-tag"><div class="left-tag-dot"></div> FUTO &amp; Owerri</div>
+      <div class="left-h">Skills meet<br>opportunity,<br><em>on campus.</em></div>
+      <div class="left-sub">Connect with verified students and local professionals — fast, trusted, affordable.</div>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon"><div class="fi-dot"></div></div>
+          <div class="feature-text">Search hundreds of local service providers instantly</div>
         </div>
-        <div class="auth-feature">
-          <div class="auth-feature-icon">⭐</div>
-          <span>Leave and read authentic reviews from real users</span>
+        <div class="feature">
+          <div class="feature-icon"><div class="fi-dot fi-dot-gold"></div></div>
+          <div class="feature-text">Authentic reviews from real FUTO users</div>
         </div>
-        <div class="auth-feature">
-          <div class="auth-feature-icon">📱</div>
-          <span>Contact providers directly via WhatsApp or phone</span>
+        <div class="feature">
+          <div class="feature-icon"><div class="fi-dot"></div></div>
+          <div class="feature-text">Contact providers via WhatsApp or direct call</div>
         </div>
-        <div class="auth-feature">
-          <div class="auth-feature-icon">🎓</div>
-          <span>Built for and by the FUTO community</span>
+        <div class="feature">
+          <div class="feature-icon"><div class="fi-dot fi-dot-gold"></div></div>
+          <div class="feature-text">Built for and by the FUTO community</div>
         </div>
       </div>
     </div>
+
+    <div class="left-footer">© 2025 FUTO Services</div>
   </div>
 
   <!-- RIGHT PANEL -->
-  <div style="display:flex;align-items:center;justify-content:center;padding:3rem 2rem;overflow-y:auto;">
-    <div style="width:100%;max-width:460px;">
+  <div class="auth-right">
 
-      <!-- Mode Toggle -->
-      <div style="display:flex;gap:1.5rem;margin-bottom:2rem;border-bottom:2px solid var(--border);padding-bottom:1rem;">
-        <button class="mode-tab active" id="loginTab" onclick="switchMode('login')" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;padding:0;color:var(--clay);border-bottom:2px solid var(--clay);padding-bottom:1rem;margin-bottom:-1.1rem;">Log In</button>
-        <button class="mode-tab" id="registerTab" onclick="switchMode('register')" style="background:none;border:none;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;padding:0;color:var(--mid-brown);border-bottom:2px solid transparent;padding-bottom:1rem;margin-bottom:-1.1rem;">Create Account</button>
+    <!-- Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="loginTab" onclick="switchMode('login')">Log In</button>
+      <button class="mode-tab" id="registerTab" onclick="switchMode('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-head">
+        <div class="form-title">Welcome back</div>
+        <div class="form-sub">Log in to your FUTO Services account</div>
       </div>
 
-      <!-- LOGIN FORM -->
-      <div id="loginForm">
-        <h2 style="color:var(--earth);margin-bottom:0.25rem;">Welcome back</h2>
-        <p style="color:var(--mid-brown);margin-bottom:1.75rem;font-size:0.9rem;">Log in to your FUTO Services account</p>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="yourname@gmail.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" />
+      </div>
+      <div class="forgot"><a href="#">Forgot password?</a></div>
 
+      <button class="btn-primary" id="loginBtn" onclick="handleLogin()">Log In →</button>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text">or</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="switch-row">Don't have an account? <a onclick="switchMode('register')">Create one free</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="hidden">
+      <div class="form-head">
+        <div class="form-title">Create your account</div>
+        <div class="form-sub">Join FUTO Services — it's free!</div>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="role-tabs">
+        <button class="role-tab active" id="clientTab" onclick="switchRole('client')">👤 I'm a Client</button>
+        <button class="role-tab" id="providerTab" onclick="switchRole('provider')">🛠️ I'm a Provider</button>
+      </div>
+
+      <!-- CLIENT FIELDS -->
+      <div id="clientFields">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="clientFirstName" placeholder="Chidi" />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="clientLastName" placeholder="Okonkwo" />
+          </div>
+        </div>
         <div class="form-group">
           <label>Email Address</label>
-          <input type="email" id="loginEmail" placeholder="yourname@gmail.com" />
+          <input type="email" id="clientEmail" placeholder="yourname@gmail.com" />
         </div>
         <div class="form-group">
           <label>Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter your password" />
+          <input type="password" id="clientPassword" placeholder="Create a secure password" />
         </div>
-        <div style="text-align:right;margin-bottom:1.25rem;">
-          <a href="#" style="font-size:0.82rem;color:var(--clay);">Forgot password?</a>
-        </div>
-        <button class="btn btn-primary w-full btn-lg" id="loginBtn" onclick="handleLogin()" style="justify-content:center;width:100%;">Log In →</button>
-
-        <div class="form-divider"><span>or</span></div>
-        <p style="text-align:center;font-size:0.875rem;color:var(--mid-brown);">Don't have an account? <a href="#" onclick="switchMode('register')" style="color:var(--clay);font-weight:600;">Create one free</a></p>
+        <div class="provider-note">As a client you can browse services, contact providers, and leave verified reviews.</div>
       </div>
 
-      <!-- REGISTER FORM -->
-      <div id="registerForm" class="hidden">
-        <h2 style="color:var(--earth);margin-bottom:0.25rem;">Create your account</h2>
-        <p style="color:var(--mid-brown);margin-bottom:1.5rem;font-size:0.9rem;">Join FUTO Services — it's free!</p>
-
-        <!-- Role Selector -->
-        <div class="role-tabs" style="margin-bottom:1.5rem;">
-          <button class="role-tab active" id="clientTab" onclick="switchRole('client')">👤 I'm a Client</button>
-          <button class="role-tab" id="providerTab" onclick="switchRole('provider')">🛠️ I'm a Provider</button>
+      <!-- PROVIDER FIELDS -->
+      <div id="providerFields" class="hidden">
+        <div class="form-group">
+          <label>Business / Provider Name</label>
+          <input type="text" id="providerBusinessName" placeholder="e.g. Bright Sparks Electrical" />
         </div>
-
-        <!-- CLIENT FIELDS -->
-        <div id="clientFields">
-          <div class="form-row">
-            <div class="form-group">
-              <label>First Name</label>
-              <input type="text" id="clientFirstName" placeholder="Chidi" />
-            </div>
-            <div class="form-group">
-              <label>Last Name</label>
-              <input type="text" id="clientLastName" placeholder="Okonkwo" />
-            </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Full Name</label>
+            <input type="text" id="providerFullName" placeholder="Emeka Obi" />
           </div>
           <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" id="clientEmail" placeholder="yourname@gmail.com" />
+            <label>Service Category</label>
+            <select id="providerCategory">
+              <option value="">Select category...</option>
+              <option>Home Services</option>
+              <option>Cleaning</option>
+              <option>Digital Services</option>
+              <option>Tutoring</option>
+              <option>Food &amp; Catering</option>
+              <option>Health &amp; Wellness</option>
+              <option>Beauty &amp; Fashion</option>
+              <option>Other</option>
+            </select>
           </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="clientPassword" placeholder="Create a secure password" />
-          </div>
-          <p style="font-size:0.78rem;color:var(--mid-brown);margin-bottom:1.25rem;">
-            ✅ As a client you can browse services, contact providers, and leave verified reviews.
-          </p>
         </div>
-
-        <!-- PROVIDER FIELDS -->
-        <div id="providerFields" class="hidden">
+        <div class="form-row">
           <div class="form-group">
-            <label>Business / Provider Name</label>
-            <input type="text" id="providerBusinessName" placeholder="e.g. Bright Sparks Electrical" />
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Your Full Name</label>
-              <input type="text" id="providerFullName" placeholder="Emeka Obi" />
-            </div>
-            <div class="form-group">
-              <label>Service Category</label>
-              <select id="providerCategory">
-                <option value="">Select category...</option>
-                <option>Home Services</option>
-                <option>Cleaning</option>
-                <option>Digital Services</option>
-                <option>Tutoring</option>
-                <option>Food & Catering</option>
-                <option>Health & Wellness</option>
-                <option>Beauty & Fashion</option>
-                <option>Other</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>WhatsApp Number</label>
-              <input type="tel" id="providerWhatsapp" placeholder="+234 801 234 5678" />
-            </div>
-            <div class="form-group">
-              <label>Phone Number</label>
-              <input type="tel" id="providerPhone" placeholder="+234 801 234 5678" />
-            </div>
+            <label>WhatsApp Number</label>
+            <input type="tel" id="providerWhatsapp" placeholder="+234 801 234 5678" />
           </div>
           <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" id="providerEmail" placeholder="business@gmail.com" />
+            <label>Phone Number</label>
+            <input type="tel" id="providerPhone" placeholder="+234 801 234 5678" />
           </div>
-          <div class="form-group">
-            <label>Service Area</label>
-            <input type="text" id="providerArea" placeholder="e.g. FUTO Campus, Ihiagwa, Owerri" />
-          </div>
-          <div class="form-group">
-            <label>Short Business Description</label>
-            <textarea id="providerDescription" placeholder="Tell potential clients what you do and why they should choose you..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="providerPassword" placeholder="Create a secure password" />
-          </div>
-          <p style="font-size:0.78rem;color:var(--mid-brown);margin-bottom:1rem;">
-            🛠️ As a provider you can create your full profile, list all your services, upload photos, and receive client enquiries.
-          </p>
         </div>
-
-        <button class="btn btn-primary w-full btn-lg" id="registerBtn" onclick="handleRegister()" style="justify-content:center;width:100%;">Create Account →</button>
-
-        <p style="text-align:center;font-size:0.82rem;color:var(--mid-brown);margin-top:1rem;">Already have an account? <a href="#" onclick="switchMode('login')" style="color:var(--clay);font-weight:600;">Log in</a></p>
-        <p style="text-align:center;font-size:0.72rem;color:var(--mid-brown);margin-top:1rem;line-height:1.6;">By creating an account you agree to our <a href="#" style="color:var(--clay);">Terms of Use</a> and <a href="#" style="color:var(--clay);">Privacy Policy</a>.</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="providerEmail" placeholder="business@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label>Service Area</label>
+          <input type="text" id="providerArea" placeholder="e.g. FUTO Campus, Ihiagwa, Owerri" />
+        </div>
+        <div class="form-group">
+          <label>Short Business Description</label>
+          <textarea id="providerDescription" placeholder="Tell potential clients what you do and why they should choose you..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="providerPassword" placeholder="Create a secure password" />
+        </div>
+        <div class="provider-note">As a provider you can create your full profile, list all your services, upload photos, and receive client enquiries.</div>
       </div>
 
+      <button class="btn-primary" id="registerBtn" onclick="handleRegister()">Create Account →</button>
+
+      <div class="switch-row">Already have an account? <a onclick="switchMode('login')">Log in</a></div>
+      <div class="terms-row">By creating an account you agree to our <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</div>
     </div>
-  </div>
 
+  </div>
 </div>
 
 <div id="toast" class="toast"></div>
@@ -181,46 +476,36 @@
   let currentMode = "login";
   let currentRole = "client";
 
-  // ── HELPER ──
   function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     if (!toast) { alert(message); return; }
     toast.textContent = message;
     toast.className = 'toast show';
-    toast.style.backgroundColor = type === 'error' ? '#e74c3c' : '#333';
+    toast.style.backgroundColor = type === 'error' ? '#e74c3c' : '#1E293B';
     setTimeout(() => toast.classList.remove('show'), 3000);
   }
 
-  // ── URL PARAMS ──
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'register') switchMode('register');
     if (params.get('role') === 'provider') switchRole('provider');
 
-    // Redirect if already logged in
-    const user = getUser();
-    if (user) {
-      window.location.href = user.role === 'provider' ? 'dashboard-provider.html' : 'dashboard-client.html';
+    if (typeof getUser === 'function') {
+      const user = getUser();
+      if (user) {
+        window.location.href = user.role === 'provider' ? 'dashboard-provider.html' : 'dashboard-client.html';
+      }
     }
   });
 
-  // ── SWITCH MODE ──
   function switchMode(mode) {
     currentMode = mode;
     document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
     document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
-
-    const lTab = document.getElementById('loginTab');
-    const rTab = document.getElementById('registerTab');
-    lTab.style.color = mode === 'login' ? 'var(--clay)' : 'var(--mid-brown)';
-    lTab.style.borderBottomColor = mode === 'login' ? 'var(--clay)' : 'transparent';
-    lTab.style.fontWeight = mode === 'login' ? '600' : '500';
-    rTab.style.color = mode === 'register' ? 'var(--clay)' : 'var(--mid-brown)';
-    rTab.style.borderBottomColor = mode === 'register' ? 'var(--clay)' : 'transparent';
-    rTab.style.fontWeight = mode === 'register' ? '600' : '500';
+    document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+    document.getElementById('registerTab').classList.toggle('active', mode === 'register');
   }
 
-  // ── SWITCH ROLE ──
   function switchRole(role) {
     currentRole = role;
     document.getElementById('clientTab').classList.toggle('active', role === 'client');
@@ -229,15 +514,11 @@
     document.getElementById('providerFields').classList.toggle('hidden', role !== 'provider');
   }
 
-  // ── LOGIN ──
   async function handleLogin() {
-    const email = document.getElementById('loginEmail').value.trim();
+    const email    = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value.trim();
 
-    if (!email || !password) {
-      showToast('Please fill in all fields', 'error');
-      return;
-    }
+    if (!email || !password) { showToast('Please fill in all fields', 'error'); return; }
 
     const btn = document.getElementById('loginBtn');
     btn.textContent = 'Logging in...';
@@ -260,44 +541,39 @@
     }
   }
 
-  // ── REGISTER ──
   async function handleRegister() {
     const btn = document.getElementById('registerBtn');
-
     let payload = { role: currentRole };
 
     if (currentRole === 'client') {
       const firstName = document.getElementById('clientFirstName').value.trim();
-      const lastName = document.getElementById('clientLastName').value.trim();
-      const email = document.getElementById('clientEmail').value.trim();
-      const password = document.getElementById('clientPassword').value.trim();
+      const lastName  = document.getElementById('clientLastName').value.trim();
+      const email     = document.getElementById('clientEmail').value.trim();
+      const password  = document.getElementById('clientPassword').value.trim();
 
       if (!firstName || !lastName || !email || !password) {
-        showToast('Please fill in all fields', 'error');
-        return;
+        showToast('Please fill in all fields', 'error'); return;
       }
       payload = { ...payload, first_name: firstName, last_name: lastName, email, password };
 
     } else {
       const businessName = document.getElementById('providerBusinessName').value.trim();
-      const fullName = document.getElementById('providerFullName').value.trim();
-      const category = document.getElementById('providerCategory').value;
-      const whatsapp = document.getElementById('providerWhatsapp').value.trim();
-      const phone = document.getElementById('providerPhone').value.trim();
-      const email = document.getElementById('providerEmail').value.trim();
-      const area = document.getElementById('providerArea').value.trim();
-      const description = document.getElementById('providerDescription').value.trim();
-      const password = document.getElementById('providerPassword').value.trim();
+      const fullName     = document.getElementById('providerFullName').value.trim();
+      const category     = document.getElementById('providerCategory').value;
+      const whatsapp     = document.getElementById('providerWhatsapp').value.trim();
+      const phone        = document.getElementById('providerPhone').value.trim();
+      const email        = document.getElementById('providerEmail').value.trim();
+      const area         = document.getElementById('providerArea').value.trim();
+      const description  = document.getElementById('providerDescription').value.trim();
+      const password     = document.getElementById('providerPassword').value.trim();
 
-      if (!businessName || !fullName || !email || !password || !category || category === '') {
-        showToast('Please fill in all required fields', 'error');
-        return;
+      if (!businessName || !fullName || !email || !password || !category) {
+        showToast('Please fill in all required fields', 'error'); return;
       }
 
-      // Split full name into first/last for the users table
-      const nameParts = fullName.split(' ');
+      const nameParts  = fullName.split(' ');
       const first_name = nameParts[0];
-      const last_name = nameParts.slice(1).join(' ') || '';
+      const last_name  = nameParts.slice(1).join(' ') || '';
 
       payload = { ...payload, first_name, last_name, email, password,
                   business_name: businessName, category, whatsapp, phone, area, description };
@@ -323,7 +599,6 @@
     }
   }
 
-  // ── ENTER KEY SUPPORT ──
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       if (currentMode === 'login') handleLogin();
