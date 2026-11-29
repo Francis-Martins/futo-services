@@ -8,6 +8,7 @@ const app = express();
 // Middleware
 app.use(cors({
   origin: [
+    'https://francis-martins.github.io',
     'https://futo-services.vercel.app',
     'https://futo-services.onrender.com',
     'http://localhost:3000',
